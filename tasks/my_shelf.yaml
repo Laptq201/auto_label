@@ -4,6 +4,7 @@ classes:
   product:
     definition: >
       Một đơn vị hàng bán được: chai, hộp, gói, thùng. Mask bao cả vật, gồm mọi mặt nhìn thấy.
+      Chỉ tính hàng ở tiền cảnh; bỏ hàng nhỏ, mờ ở phía sau và hàng in trên quảng cáo.
       Vật bị che thì chỉ lấy phần nhìn thấy. Không tính khay trưng bày, bảng giá, kệ,
       biển quảng cáo. Hiện khay vẫn lẫn trong kết quả, chờ module gán nhãn riêng cho nó.
     prompts: {"product": 0.6, "box": 0.6}
@@ -44,7 +45,7 @@ exclude:                      # chỉ có tác dụng khi thêm 'exclude' vào m
 predict: {tile: 768, overlap: 0.25}
 
 postprocess:                  # chọn trên 5 ảnh dev của pilot 1
-  min_area_rel: 0.2           # bỏ nắp chai, mảnh nhỏ
+  min_area_rel: 0.5           # chỉ lấy hàng tiền cảnh: bỏ vật nhỏ hơn nửa cỡ trung vị của ảnh (chọn trên shelf_001)
   min_thickness: 0.4          # bỏ cạnh hộp, vệt mảnh
 
 gates:
