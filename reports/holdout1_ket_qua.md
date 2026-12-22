@@ -15,3 +15,18 @@ AP50 0,716. Cổng: recall FAIL, precision FAIL, đếm FAIL, trùng PASS, phân
 - **Trần của ứng viên thô:** recall 0,912 (ngưỡng 0,1, trước khi lọc). 18/20 ảnh từ 0,94 trở lên; test_606 0,765; test_681 0,288.
 - **test_681** (bàn chải treo): "product" và "box" gần như không nhận ra. Chỉ còn 5 mask trên 184 sản phẩm.
 - **Precision bị đánh giá thấp.** test_64: hai kệ xà phòng dưới cùng không có trong GT, nên các mask đúng bị tính là thừa. Chưa đo mức độ trên cả bộ.
+
+## So sánh bật/tắt từng module (2026-12-22, `pipeline compare`, CPU)
+
+Mốc là cấu hình mới của `retail_shelf`: `sam3 -> dedup -> shape`, đã tắt `exclude`.
+
+| Thay đổi | Mask | Recall | Precision | Thêm đúng | Mất đúng |
+|---|---|---|---|---|---|
+| Mốc | 3.248 | 0,811 | 0,728 | | |
+| Bật `exclude` (bỏ khay, bảng giá) | 3.129 | 0,793 | 0,739 | 1 | 52 |
+| Tắt `dedup` | 10.478 | 0,831 | 0,231 | 59 | 0 |
+| Tắt `shape` | 3.510 | 0,811 | 0,674 | 2 | 0 |
+| Bỏ prompt "product" | 1.669 | 0,405 | 0,708 | 6 | 1.189 |
+| Bỏ prompt "box" | 2.886 | 0,777 | 0,785 | 12 | 110 |
+
+`dedup`, `shape` có lợi rõ. `exclude` lỗ. "box" là đánh đổi: thêm 110 sản phẩm đúng, đổi lại nhiều mask bị tính là thừa hơn.

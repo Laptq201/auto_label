@@ -1,0 +1,182 @@
+"""Pluggable pipeline modules. A task switches them on by listing names under `modules:`.
+
+Stages run in order find -> filter -> understand; inside a stage, in the order listed in the config.
+Contract, the same for every module:
+  apply(ctx, segs) -> segs     CPU, repeatable
+    find        appends candidate segments (label, score, margin, source set)
+    filter      calls drop(seg, reason) on segments; never removes them from the list
+    understand  sets seg["label"] or seg["attributes"]; never removes segments
+  predict(cfg, images, out, stub, budget_min, log) -> dict     optional, slow (GPU), cached under <out>
+To add one: subclass Module, set name and stage, decorate with @register.
+"""
+import os
+
+import cv2
+import numpy as np
+
+from .common import inter_area, rle_decode
+
+STAGES = ("find", "filter", "understand")
+REGISTRY = {}
+
+
+class Module:
+    name = stage = None
+
+    def configured(self, cfg):
+        """True when the task holds the settings this module needs."""
+        return True
+
+    def predict(self, cfg, images, out, stub=False, budget_min=None, log=print):
+        return None
+
+    def apply(self, ctx, segs):
+        raise NotImplementedError
+
+
+class Context:
+    """What a module may read while processing one image."""
+
+    def __init__(self, cfg, out, image_name):
+        self.cfg, self.out, self.image_name = cfg, out, image_name
+        self.size = None
+
+
+def register(cls):
+    if cls.stage not in STAGES or not cls.name:
+        raise ValueError(f"{cls.__name__}: needs a name and a stage in {STAGES}")
+    if cls.name in REGISTRY:
+        raise ValueError(f"module '{cls.name}' is already registered")
+    REGISTRY[cls.name] = cls()
+    return cls
+
+
+def enabled(cfg):
+    return [REGISTRY[n] for st in STAGES for n in cfg["modules"][st]]
+
+
+def drop(seg, reason):
+    seg["dropped_by"] = reason
+
+
+def alive(segs):
+    return [s for s in segs if "dropped_by" not in s]
+
+
+def interior_point(mask):
+    """(x, y, radius) of the point furthest from the mask border, in crop coordinates."""
+    d = cv2.distanceTransform(np.pad(mask.astype(np.uint8), 1), cv2.DIST_L2, 5)[1:-1, 1:-1]
+    y, x = np.unravel_index(int(np.argmax(d)), d.shape)
+    return int(x), int(y), float(d[y, x])
+
+
+def same_region(a, b, iou):
+    i = inter_area(a, b)
+    return i > 0 and i / (a["area"] + b["area"] - i) > iou
+
+
+def load_prompts(ctx, prompts):
+    """{prompt: [segments with decoded masks]} at or above each prompt's threshold."""
+    from .predict import raw_path, read_gz
+    res = {}
+    for prompt, thr in prompts.items():
+        doc = read_gz(raw_path(ctx.out, prompt, ctx.image_name))
+        ctx.size = doc["size"]
+        res[prompt] = [{**s, "mask": rle_decode(s["rle"], *s["size"]), "source": prompt}
+                       for s in doc["segments"] if s["score"] >= thr]
+    return res
+
+
+@register
+class Sam3(Module):
+    """SAM3 text prompts. Also runs the exclude prompts when the exclude module is on."""
+    name, stage = "sam3", "find"
+
+    def predict(self, cfg, images, out, stub=False, budget_min=None, log=print):
+        from .predict import predict
+        if stub:
+            from .seg import StubRunner
+            runner = StubRunner()
+        else:
+            from .seg import Sam3Runner
+            runner = Sam3Runner(os.environ.get("AL_SAM3", "facebook/sam3"))
+        return predict(cfg, images, out, runner, budget_min, log)
+
+    def apply(self, ctx, segs):
+        for cname, c in ctx.cfg["classes"].items():
+            for prompt, found in load_prompts(ctx, c["prompts"]).items():
+                segs += [{**s, "label": cname, "margin": s["score"] - c["prompts"][prompt]} for s in found]
+        return segs
+
+
+@register
+class Exclude(Module):
+    """Drop segments that are the same region as something found by an exclude prompt."""
+    name, stage = "exclude", "filter"
+
+    def configured(self, cfg):
+        return bool(cfg["exclude"]["prompts"])
+
+    def apply(self, ctx, segs):
+        ex = ctx.cfg["exclude"]
+        # A prompt counts only when the image has one clear detection of it; then weaker ones count too.
+        regions = [s for v in load_prompts(ctx, ex["prompts"]).values() for s in v
+                   if max(x["score"] for x in v) >= ex["present_score"]]
+        for s in alive(segs):
+            if any(same_region(s, r, ex["iou"]) for r in regions):
+                drop(s, self.name)
+        return segs
+
+
+def dedup(segs, ios, reason):
+    kept = []
+    for s in sorted(segs, key=lambda d: -d["score"]):
+        if all(inter_area(s, k) / max(1, min(s["area"], k["area"])) <= ios for k in kept):
+            kept.append(s)
+        else:
+            drop(s, reason)
+
+
+@register
+class Dedup(Module):
+    """One segment per object, inside each class only, so objects of different classes may nest."""
+    name, stage = "dedup", "filter"
+
+    def apply(self, ctx, segs):
+        for cname in ctx.cfg["classes"]:
+            dedup([s for s in alive(segs) if s["label"] == cname], ctx.cfg["postprocess"]["dedup_ios"], self.name)
+        return segs
+
+
+@register
+class Shape(Module):
+    """Drop tiny pieces and thin slivers."""
+    name, stage = "shape", "filter"
+
+    def apply(self, ctx, segs):
+        p = ctx.cfg["postprocess"]
+        for cname in ctx.cfg["classes"]:
+            group = [s for s in alive(segs) if s["label"] == cname]
+            big = [s for s in group if s["area"] >= p["min_area"]]
+            med = float(np.median([s["area"] for s in big])) if big else 0.0
+            for s in group:
+                if s["area"] < max(p["min_area"], p["min_area_rel"] * med) or (
+                        p["min_thickness"]
+                        and 2 * interior_point(s["mask"])[2] / np.sqrt(s["area"]) < p["min_thickness"]):
+                    drop(s, self.name)
+        return segs
+
+
+@register
+class Exclusive(Module):
+    """Classes in the same group cannot overlap: the higher score wins."""
+    name, stage = "exclusive", "filter"
+
+    def configured(self, cfg):
+        return bool(cfg["postprocess"]["exclusive_classes"])
+
+    def apply(self, ctx, segs):
+        p = ctx.cfg["postprocess"]
+        for group in p["exclusive_classes"]:
+            dedup([s for s in alive(segs) if s["label"] in group], p["dedup_ios"], self.name)
+        return segs

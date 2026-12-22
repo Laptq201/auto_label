@@ -7,9 +7,12 @@ import re
 
 import yaml
 
+from .modules import REGISTRY
+
 DEFAULTS = {
     "task": None,
     "classes": None,          # {name: {definition, prompts: {text: threshold}}}
+    "modules": {"find": ["sam3"], "filter": ["dedup", "shape"], "understand": []},
     "exclude": {"prompts": {}, "iou": 0.5, "present_score": 0.0},
     "predict": {"raw_threshold": 0.1, "mask_threshold": 0.5, "full_pass": True,
                 "tile": 0, "overlap": 0.25, "edge_margin": 3},
@@ -57,6 +60,19 @@ def parse_task(raw):
     for owner, p, t in prompts:
         if not isinstance(t, (int, float)) or not lo <= t <= 1:
             errs.append(f"{owner}: threshold of prompt '{p}' must be between raw_threshold ({lo}) and 1, got {t}")
+    for stage, names in cfg["modules"].items():
+        for n in names or []:
+            if n not in REGISTRY:
+                errs.append(f"modules.{stage}: '{n}' does not exist. Available: {', '.join(sorted(REGISTRY))}")
+            elif REGISTRY[n].stage != stage:
+                errs.append(f"modules.{stage}: '{n}' belongs under '{REGISTRY[n].stage}'")
+            elif not REGISTRY[n].configured(cfg):
+                errs.append(f"modules.{stage}: '{n}' is on but its settings are empty")
+        if len(set(names or [])) != len(names or []):
+            errs.append(f"modules.{stage}: a module is listed twice")
+        cfg["modules"][stage] = list(names or [])
+    if not cfg["modules"]["find"]:
+        errs.append("modules.find: needs at least one module")
     for g in cfg["postprocess"]["exclusive_classes"]:
         for name in g:
             if name not in (cfg["classes"] or {}):
@@ -71,12 +87,20 @@ def parse_task(raw):
     return cfg
 
 
+def idle_settings(cfg):
+    """Modules that have settings in the task but are switched off."""
+    on = {n for v in cfg["modules"].values() for n in v}
+    return [n for n, m in REGISTRY.items() if n not in on and m.stage == "filter" and m.configured(cfg)]
+
+
 def load_task(path):
     with open(path) as f:
         return parse_task(yaml.safe_load(f))
 
 
 def all_prompts(cfg):
-    """Every distinct prompt the GPU step must run, in config order."""
-    out = [p for c in cfg["classes"].values() for p in c["prompts"]] + list(cfg["exclude"]["prompts"] or {})
+    """Every distinct prompt SAM3 must run, in config order. Exclude prompts cost GPU only when used."""
+    out = [p for c in cfg["classes"].values() for p in c["prompts"]]
+    if "exclude" in cfg["modules"]["filter"]:
+        out += list(cfg["exclude"]["prompts"])
     return list(dict.fromkeys(out))

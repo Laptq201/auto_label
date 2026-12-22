@@ -4,10 +4,16 @@ classes:
   product:
     definition: >
       Một đơn vị hàng bán được: chai, hộp, gói, thùng. Mask bao cả vật, gồm mọi mặt nhìn thấy.
-      Vật bị che thì chỉ lấy phần nhìn thấy. Bỏ khay trưng bày, bảng giá, kệ, biển quảng cáo.
+      Vật bị che thì chỉ lấy phần nhìn thấy. Không tính khay trưng bày, bảng giá, kệ,
+      biển quảng cáo. Hiện khay vẫn lẫn trong kết quả, chờ module gán nhãn riêng cho nó.
     prompts: {"product": 0.6, "box": 0.4}
 
-exclude:
+modules:
+  find: [sam3]
+  filter: [dedup, shape]      # exclude đang TẮT: trên 20 ảnh lạ nó làm mất 52 sản phẩm đúng (reports/holdout1_ket_qua.md)
+  understand: []
+
+exclude:                      # chỉ có tác dụng khi thêm 'exclude' vào modules.filter
   prompts: {"display tray": 0.1, "price tag": 0.4}   # khay thường chỉ được 0,1-0,25 điểm
   present_score: 0.4          # nên chỉ tính khi ảnh có ít nhất một khay rõ (chọn trên pilot 2)
 

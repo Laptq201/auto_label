@@ -7,13 +7,14 @@ import pytest
 from PIL import Image
 from pycocotools import mask as mu
 
-from autolabel import score
-from autolabel.common import dedup_greedy, full_rle, make_segment, rle_decode, rle_encode, to_json
+from autolabel import modules, score
+from autolabel.common import full_rle, make_segment, rle_decode, rle_encode, to_json
 from autolabel.export_coco import to_coco
 from autolabel.post import postprocess_image
 from autolabel.predict import predict, raw_path, write_gz
 from autolabel.seg import StubRunner, detect, tile_grid
-from autolabel.task import TaskError, load_task, parse_task
+from autolabel.compare import compare
+from autolabel.task import TaskError, all_prompts, idle_settings, load_task, parse_task
 
 W, H = 80, 60
 
@@ -26,6 +27,9 @@ def rect(x1, y1, x2, y2, s=0.9, H=H, W=W):
 
 def task(**kw):
     return parse_task({"task": "t", "classes": {"a": {"definition": "d", "prompts": {"a": 0.5}}}, **kw})
+
+
+FILTERS = {"exclude": {"filter": ["exclude", "dedup", "shape"]}, "exclusive": {"filter": ["dedup", "shape", "exclusive"]}}
 
 
 def save_raw(out, prompt, segs, name="x.jpg"):
@@ -60,7 +64,9 @@ def test_crop_and_full_rle_match_the_real_mask():
 
 
 def test_dedup_does_not_chain_neighbours():
-    kept = dedup_greedy([rect(0, 0, 30, 40, 0.9), rect(20, 0, 50, 40, 0.5), rect(40, 0, 70, 40, 0.8)], 0.3)
+    segs = [rect(0, 0, 30, 40, 0.9), rect(20, 0, 50, 40, 0.5), rect(40, 0, 70, 40, 0.8)]
+    modules.dedup(segs, 0.3, "dedup")
+    kept = modules.alive(segs)
     assert sorted(k["bbox"][0] for k in kept) == [0, 40]
 
 
@@ -98,6 +104,9 @@ def test_object_cut_by_a_tile_is_dropped_but_kept_whole_from_the_next_tile():
     ({"classes": {"a": {"definition": "d", "prompts": {"a": 0.05}}}}, "threshold"),
     ({"classes": {"a": {"definition": "d", "prompts": {"a b": 0.5, "a_b": 0.5}}}}, "clashes"),
     ({"postprocess": {"exclusive_classes": [["a", "zz"]]}}, "zz"),
+    ({"modules": {"understand": ["qwen"]}}, "'qwen' does not exist"),
+    ({"modules": {"find": ["dedup"]}}, "belongs under 'filter'"),
+    ({"modules": {"filter": ["exclude"]}}, "settings are empty"),
 ])
 def test_bad_config_is_rejected_with_a_reason(bad, msg):
     with pytest.raises(TaskError, match=msg):
@@ -117,7 +126,7 @@ def test_nested_classes_survive_unless_declared_exclusive(tmp_path):
                                        "helmet": {"definition": "d", "prompts": {"helmet": 0.5}}}}
     d = postprocess_image(parse_task(base), tmp_path, "x.jpg")
     assert sorted(s["label"] for s in d["segments"]) == ["helmet", "person"]
-    excl = parse_task({**base, "postprocess": {"exclusive_classes": [["person", "helmet"]]}})
+    excl = parse_task({**base, "modules": FILTERS["exclusive"], "postprocess": {"exclusive_classes": [["person", "helmet"]]}})
     d = postprocess_image(excl, tmp_path, "x.jpg")
     assert [s["label"] for s in d["segments"]] == ["person"]
 
@@ -126,13 +135,13 @@ def test_exclude_removes_the_tray_but_not_the_product_inside_it(tmp_path):
     tray, tube = rect(0, 30, 80, 60, 0.9), rect(10, 32, 25, 58, 0.7)
     save_raw(tmp_path, "a", [tray, tube])
     save_raw(tmp_path, "tray", [rect(0, 31, 80, 60, 0.6)])
-    d = postprocess_image(task(exclude={"prompts": {"tray": 0.4}}), tmp_path, "x.jpg")
-    assert [s["bbox"] for s in d["segments"]] == [tube["bbox"]] and d["removed"]["excluded"] == 1
+    d = postprocess_image(task(modules=FILTERS["exclude"], exclude={"prompts": {"tray": 0.4}}), tmp_path, "x.jpg")
+    assert [s["bbox"] for s in d["segments"]] == [tube["bbox"]] and d["removed"]["exclude"] == 1
 
 
 def test_weak_exclude_needs_one_clear_detection_in_the_image(tmp_path):
     a, b = rect(0, 0, 20, 20), rect(30, 0, 50, 20)
-    cfg = task(exclude={"prompts": {"tray": 0.1}, "present_score": 0.4})
+    cfg = task(modules=FILTERS["exclude"], exclude={"prompts": {"tray": 0.1}, "present_score": 0.4})
     for strong, left in ((0.25, 2), (0.5, 0)):
         save_raw(tmp_path, "a", [a, b])
         save_raw(tmp_path, "tray", [{**a, "score": strong}, {**b, "score": 0.12}])
@@ -146,10 +155,60 @@ def test_each_prompt_has_its_own_threshold_and_ids_centers_are_valid(tmp_path):
     save_raw(tmp_path, "q", [rect(41, 5, 60, 25, 0.35)])
     cfg = parse_task({"task": "t", "classes": {"a": {"definition": "d", "prompts": {"p": 0.6, "q": 0.3}}}})
     d = postprocess_image(cfg, tmp_path, "x.jpg")
-    assert [(s["id"], s["prompt"]) for s in d["segments"]] == [(1, "p"), (2, "q")]
+    assert [(s["id"], s["source"]) for s in d["segments"]] == [(1, "p"), (2, "q")]
     for s, a in zip(d["segments"], to_coco(cfg, {"x.jpg": d})["annotations"]):
         x, y = s["center"]
         assert mu.decode(a["segmentation"])[y, x] == 1
+
+
+def test_switched_off_module_does_nothing_and_costs_no_gpu(tmp_path):
+    save_raw(tmp_path, "a", [rect(0, 0, 20, 20)])
+    save_raw(tmp_path, "tray", [rect(0, 0, 20, 20)])
+    off = task(exclude={"prompts": {"tray": 0.4}})
+    assert postprocess_image(off, tmp_path, "x.jpg")["n_segments"] == 1
+    assert all_prompts(off) == ["a"] and idle_settings(off) == ["exclude"]
+    on = task(modules=FILTERS["exclude"], exclude={"prompts": {"tray": 0.4}})
+    d = postprocess_image(on, tmp_path, "x.jpg")
+    assert d["n_segments"] == 0 and d["dropped"][0]["by"] == "exclude" and all_prompts(on) == ["a", "tray"]
+
+
+def test_new_modules_plug_in_without_touching_the_core(tmp_path, monkeypatch):
+    monkeypatch.setattr(modules, "REGISTRY", dict(modules.REGISTRY))
+    monkeypatch.setattr("autolabel.task.REGISTRY", modules.REGISTRY)
+
+    @modules.register
+    class Regions(modules.Module):
+        name, stage = "regions", "find"
+
+        def apply(self, ctx, segs):
+            return segs + [{**rect(50, 0, 70, 20), "label": "a", "source": "regions", "margin": 0.4}]
+
+    @modules.register
+    class Namer(modules.Module):
+        name, stage = "namer", "understand"
+
+        def apply(self, ctx, segs):
+            for s in modules.alive(segs):
+                s["attributes"] = {"brand": "x"}
+            return segs
+    save_raw(tmp_path, "a", [rect(0, 0, 20, 20)])
+    cfg = task(modules={"find": ["sam3", "regions"], "understand": ["namer"]})
+    d = postprocess_image(cfg, tmp_path, "x.jpg")
+    assert [(s["source"], s["attributes"]["brand"]) for s in d["segments"]] == [("a", "x"), ("regions", "x")]
+
+
+def test_compare_flips_each_module_and_counts_lost_objects(tmp_path):
+    a, b = rect(0, 0, 20, 20), rect(30, 0, 50, 20)
+    save_raw(tmp_path, "a", [a, b, rect(1, 0, 20, 20, 0.6)])
+    save_raw(tmp_path, "tray", [b])
+    cfg = task(exclude={"prompts": {"tray": 0.4}})
+    rows = {r["variant"]: r for r in compare(cfg, ["x.jpg"], tmp_path, coco_gt([("a", a), ("a", b)]), {"x.jpg"})}
+    assert rows["current"]["recall"] == 1.0 and rows["current"]["precision"] == 1.0
+    assert (rows["+ exclude"]["d_lost"], rows["+ exclude"]["recall"]) == (1, 0.5)
+    assert rows["- dedup"]["n_pred"] == 3
+    (tmp_path / "raw" / "tray" / "x.json.gz").unlink()
+    rows = compare(cfg, ["x.jpg"], tmp_path, coco_gt([("a", a), ("a", b)]), {"x.jpg"})
+    assert any("skipped" in r for r in rows)
 
 
 def test_shape_filters_drop_slivers_and_tiny_pieces(tmp_path):
@@ -231,5 +290,7 @@ def test_whole_pipeline_dry_run(tmp_path):
     assert set(s["label"]["scores"]) == {"dev", "test"} and s["next_actions"]
     assert len(list((tmp_path / "o" / "final").glob("*_view.jpg"))) == 2
     assert (tmp_path / "o" / "review.csv").exists() and (tmp_path / "o" / "coco.json").exists()
+    r = cli("compare", *base, "--out", tmp_path / "o")
+    assert r.returncode == 0 and "split: test" in r.stdout and "- shape" in r.stdout, r.stderr
     r = cli("tune", *base, "--out", tmp_path / "o")
     assert r.returncode == 0 and "product" in json.load(open(tmp_path / "o" / "tune.json"))["prompts"], r.stderr

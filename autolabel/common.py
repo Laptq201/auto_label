@@ -1,4 +1,4 @@
-"""Shared helpers: crop RLE, mask overlap, dedup.
+"""Shared helpers: crop RLE, mask overlap.
 
 Segment dicts in memory: {"mask": bool crop (h, w), "bbox": [x1, y1, x2, y2], "area": int,
 "score": float, "members": int}. The mask covers only the bbox crop.
@@ -55,16 +55,6 @@ def inter_area(a, b):
     m1, m2 = a["mask"], b["mask"]
     return int(np.logical_and(m1[iy1 - b1[1]:iy2 - b1[1], ix1 - b1[0]:ix2 - b1[0]],
                               m2[iy1 - b2[1]:iy2 - b2[1], ix1 - b2[0]:ix2 - b2[0]]).sum())
-
-
-def dedup_greedy(segs, ios_thr=0.6):
-    """Score-ordered, non-transitive dedup: drop a segment whose overlap / smaller area with an
-    already kept one exceeds ios_thr. Never unions masks, so neighbours cannot chain."""
-    kept = []
-    for s in sorted(segs, key=lambda d: -d["score"]):
-        if all(inter_area(s, k) / max(1, min(s["area"], k["area"])) <= ios_thr for k in kept):
-            kept.append(s)
-    return kept
 
 
 def full_rle(seg, W, H):

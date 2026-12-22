@@ -4,6 +4,7 @@
   python -m autolabel.pipeline predict tasks/x.yaml --images data/x --out runs/x   # GPU, resumable
   python -m autolabel.pipeline label   tasks/x.yaml --images data/x --out runs/x [--gt gt.json]  # CPU
   python -m autolabel.pipeline tune    tasks/x.yaml --images data/x --out runs/x --gt gt.json    # CPU
+  python -m autolabel.pipeline compare tasks/x.yaml --images data/x --out runs/x --gt gt.json    # CPU
   python -m autolabel.pipeline all     ...  # predict + label; prints RUN_DONE as the last line
 
 --stub uses a fake model for CPU dry-runs. Images are *.jpg/*.jpeg/*.png in --images.
@@ -16,7 +17,8 @@ import sys
 import time
 
 from .score import evaluate, load_gt
-from .task import TaskError, all_prompts, load_task
+from .modules import enabled
+from .task import TaskError, all_prompts, idle_settings, load_task
 
 
 def write_json(path, obj):
@@ -47,6 +49,9 @@ def cmd_check(cfg, images, gt):
         forwards += 1 if n == 1 else n + bool(p["full_pass"])
     forwards *= len(all_prompts(cfg))
     print(f"OK task={cfg['task']} classes={list(cfg['classes'])} prompts={all_prompts(cfg)}")
+    print("modules: " + " -> ".join(m.name for m in enabled(cfg)))
+    for n in idle_settings(cfg):
+        print(f"note: '{n}' has settings but is switched off")
     print(f"{len(images)} images, {forwards} SAM3 forwards, about {forwards * 1.33 / 60:.0f} min on a T4")
     if gt:
         names = {os.path.basename(x) for x in images}
@@ -66,19 +71,15 @@ def splits(gt):
 
 
 def cmd_predict(cfg, images, out, a):
-    from .predict import predict
-    if a.stub:
-        from .seg import StubRunner
-        runner = StubRunner()
-    else:
-        from .seg import Sam3Runner
-        runner = Sam3Runner(os.environ.get("AL_SAM3", "facebook/sam3"))
-
     def log(rec):
         with open(os.path.join(out, "progress.jsonl"), "a") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
         print(json.dumps(rec, ensure_ascii=False), flush=True)
-    res = predict(cfg, images, out, runner, a.budget_min, log)
+    res = {}
+    for m in enabled(cfg):
+        r = m.predict(cfg, images, out, a.stub, a.budget_min, log)
+        if r is not None:
+            res[m.name] = r
     write_json(os.path.join(out, "predict.json"), res)
     return res
 
@@ -104,7 +105,8 @@ def cmd_label(cfg, images, out, gt):
         w.writeheader()
         w.writerows(review)
     res = {"images": len(docs), "segments": sum(d["n_segments"] for d in docs.values()),
-           "removed": {k: sum(d["removed"][k] for d in docs.values()) for k in ("excluded", "deduped", "shape")}}
+           "removed": {m.name: sum(d["removed"].get(m.name, 0) for d in docs.values())
+                       for m in enabled(cfg) if m.stage == "filter"}}
     if gt:
         dev, test = splits(gt)
         res["scores"] = {k: evaluate(cfg, docs, gt, v) for k, v in (("dev", dev), ("test", test)) if v}
@@ -139,9 +141,13 @@ def cmd_tune(cfg, images, out, gt):
             "dev": run(best, dev), "test": run(best, test) if test else None}
 
 
+def unfinished(res):
+    return any(r.get("skipped_budget") for r in (res.get("predict") or {}).values())
+
+
 def next_actions(res):
     acts = []
-    if (res.get("predict") or {}).get("skipped_budget"):
+    if unfinished(res):
         acts.append("Chưa chạy hết ảnh (hết ngân sách): chạy lại lệnh predict, phần đã xong được bỏ qua.")
     scores = (res.get("label") or {}).get("scores")
     if not scores:
@@ -164,7 +170,7 @@ def next_actions(res):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["check", "predict", "label", "tune", "all"])
+    ap.add_argument("cmd", choices=["check", "predict", "label", "tune", "compare", "all"])
     ap.add_argument("task")
     ap.add_argument("--images", required=True)
     ap.add_argument("--out")
@@ -191,12 +197,21 @@ def main():
             write_json(os.path.join(a.out, "tune.json"), res)
             print(json.dumps(res, ensure_ascii=False, indent=1))
             return
+        if a.cmd == "compare":
+            from .compare import compare, table
+            if not gt:
+                raise TaskError("compare needs --gt")
+            dev, test = splits(gt)
+            rows = compare(cfg, [os.path.basename(p) for p in images], a.out, gt, test or dev)
+            write_json(os.path.join(a.out, "compare.json"), rows)
+            print(f"split: {'test' if test else 'dev (no held-out images!)'}\n{table(rows)}")
+            return
         ver = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "VERSION.json")
         res = {"task": cfg, "stub": a.stub, "time": time.strftime("%Y-%m-%dT%H:%M:%S"),
                "version": json.load(open(ver)) if os.path.exists(ver) else None}
         if a.cmd in ("predict", "all"):
             res["predict"] = cmd_predict(cfg, images, a.out, a)
-        if a.cmd in ("label", "all") and not (res.get("predict") or {}).get("skipped_budget"):
+        if a.cmd in ("label", "all") and not unfinished(res):
             res["label"] = cmd_label(cfg, images, a.out, gt)
         if a.cmd != "predict":
             res["next_actions"] = next_actions(res)

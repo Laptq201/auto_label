@@ -54,7 +54,7 @@ def match_image(preds, anns, W, H, use_mask, iou_thr=0.5):
     iou, iop = iou_mats(preds, gts, [0] * len(gts), W, H, use_mask)
     taken = np.zeros(len(gts), bool)
     c = {"n_gt": len(gts), "n_pred": len(preds), "tp": 0, "dup": 0, "frag": 0, "merged": 0, "fp": 0,
-         "iou_sum": 0.0}
+         "iou_sum": 0.0, "matched": []}
     b = np.array([a["bbox"] for a in gts], float).reshape(-1, 4)
     cx, cy = b[:, 0] + b[:, 2] / 2, b[:, 1] + b[:, 3] / 2
     for i, p in enumerate(preds):
@@ -64,6 +64,7 @@ def match_image(preds, anns, W, H, use_mask, iou_thr=0.5):
             j = free[np.argmax(iou[i, free])]
             taken[j] = True
             c["tp"] += 1
+            c["matched"].append(gts[j]["id"])
             c["iou_sum"] += float(iou[i, j])
         elif len(gts) and iou[i].max() >= iou_thr:
             c["dup"] += 1
@@ -77,7 +78,7 @@ def match_image(preds, anns, W, H, use_mask, iou_thr=0.5):
 
 
 def summarize(counts):
-    t = {k: sum(c[k] for c in counts) for k in counts[0]}
+    t = {k: sum(c[k] for c in counts) for k in counts[0] if k != "matched"}
     rel = [abs(c["n_pred"] - c["n_gt"]) / max(1, c["n_gt"]) for c in counts]
     n = max(1, t["n_pred"])
     return {"images": len(counts), "n_gt": t["n_gt"], "n_pred": t["n_pred"],
@@ -132,7 +133,7 @@ def gate(metric, value, limits):
     return "REVIEW" if sign * value >= sign * ok else "FAIL"
 
 
-def evaluate(cfg, docs, gt, names=None, with_ap=True):
+def evaluate(cfg, docs, gt, names=None, with_ap=True, with_matches=False):
     """Per-class metrics + gates over the GT images found in docs (optionally only `names`)."""
     cats = {c["id"]: c["name"] for c in gt["categories"]}
     unknown = set(cats.values()) - set(cfg["classes"])
@@ -152,7 +153,10 @@ def evaluate(cfg, docs, gt, names=None, with_ap=True):
         items = [([s for s in docs[i["file_name"]]["segments"] if s["label"] == cname],
                   [a for a in by_img.get(i["id"], []) if cats[a["category_id"]] == cname],
                   i["width"], i["height"]) for i in imgs]
-        m = summarize([match_image(p, a, W, H, use_mask, cfg["eval"]["iou"]) for p, a, W, H in items])
+        counts = [match_image(p, a, W, H, use_mask, cfg["eval"]["iou"]) for p, a, W, H in items]
+        m = summarize(counts)
+        if with_matches:
+            m["matched_gt"] = {x for c in counts for x in c["matched"]}
         if with_ap:
             m.update(average_precision(items, use_mask, cfg["eval"]["max_dets"]))
         m["gates"] = {k: gate(k, m[k], v) for k, v in cfg["gates"].items()}

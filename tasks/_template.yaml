@@ -6,7 +6,12 @@ classes:                      # one entry per output label
     definition: ""            # REQUIRED: what is one object, what is left out, what to do when occluded
     prompts: {"my object": 0.5}   # SAM3 text prompt: score threshold (tune on CPU)
 
-exclude:                      # things the class prompts catch by mistake
+modules:                      # switch steps on or off. Run in this order, left to right
+  find: [sam3]                # where candidates come from
+  filter: [dedup, shape]      # also available: exclude, exclusive
+  understand: []              # labels / attributes per segment. None available yet
+
+exclude:                      # used by the 'exclude' module: things the class prompts catch by mistake
   prompts: {}                 # e.g. {"price tag": 0.4}
   iou: 0.5                    # drop a segment when it is the same region as an excluded one
   present_score: 0.0          # ignore an exclude prompt in images where its best score is below this.
@@ -25,7 +30,7 @@ postprocess:                  # CPU step, instant to re-run
   min_area: 50                # px
   min_area_rel: 0.0           # drop below this fraction of the image's median object area (same class)
   min_thickness: 0.0          # drop thin slivers: 2 * inner radius / sqrt(area); square = 1, 1:10 bar = 0.3
-  exclusive_classes: []       # groups that cannot overlap, e.g. [[car, truck]]. Others may nest
+  exclusive_classes: []       # used by the 'exclusive' module: groups that cannot overlap, e.g. [[car, truck]]. Others may nest
 
 gates:                        # metric: [PASS, REVIEW]; anything worse is FAIL
   recall: [0.95, 0.85]

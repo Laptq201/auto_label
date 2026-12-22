@@ -28,17 +28,38 @@ Không dùng cho keypoint, OCR, depth. Phải kiểm tra kỹ với lỗi bề m
    `pipeline tune ...` gợi ý ngưỡng từ ảnh dev; sửa YAML; `pipeline label ...` xuất và chấm lại.
 6. **Đọc `summary.json`**, mục `next_actions`. Chỉ tin số của `test`.
 
+## Module
+Mỗi task bật tắt module trong mục `modules`. Module tắt thì không chạy và không tốn GPU.
+
+| Khâu | Module | Việc |
+|---|---|---|
+| find | `sam3` | tìm vật bằng prompt |
+| filter | `exclude` | bỏ vùng trùng với thứ tìm được bằng `exclude.prompts` |
+| filter | `dedup` | mỗi vật một mask, tính riêng từng class |
+| filter | `shape` | bỏ mảnh nhỏ, vệt mảnh |
+| filter | `exclusive` | các class trong `exclusive_classes` không được đè lên nhau |
+| understand | chưa có | gán nhãn, tên, giá |
+
+**Chọn module bằng số liệu:** `pipeline compare tasks/x.yaml --images data/x --out runs/x` lật từng module và từng
+prompt trên ảnh `test`, chạy trên CPU. `d_found` / `d_lost` là số vật đúng được thêm / mất đi so với cấu hình hiện tại.
+Module mới mặc định tắt, chỉ bật khi bảng này cho thấy có lợi trên ảnh không dùng để chỉnh.
+
+**Viết module mới:** kế thừa `Module` trong `autolabel/modules.py`, đặt `name`, `stage`, gắn `@register`, viết
+`apply(ctx, segs)`. Bộ lọc không xoá segment mà gọi `drop(seg, lý_do)`; danh sách bị loại nằm trong `dropped` của JSON.
+Bước nặng (GPU) đặt trong `predict()` và lưu kết quả ra đĩa. Hiện `predict()` chạy trước các bộ lọc, nên module
+understand cần GPU trên mask cuối (như Qwen) sẽ cần thêm một lượt sau khâu filter.
+
 ## Chỉnh gì khi gặp lỗi
 | Triệu chứng | Sửa | Cần GPU? |
 |---|---|---|
 | Bỏ sót vật nhỏ hoặc cảnh rất dày | giảm `predict.tile` | Có |
 | Bỏ sót một kiểu vật | thêm prompt cho class | Có, chỉ chạy prompt mới |
-| Khoanh nhầm thứ khác | thêm vào `exclude.prompts` | Có, chỉ chạy prompt mới |
+| Khoanh nhầm thứ khác | bật module `exclude`, thêm vào `exclude.prompts` | Có, chỉ chạy prompt mới |
 | Prompt loại trừ bắt đúng nhưng điểm thấp | hạ ngưỡng của nó, đặt `exclude.present_score` để không hại ảnh khác | Không |
 | Khoanh thừa điểm thấp | tăng ngưỡng của prompt | Không |
 | Mảnh vụn, vệt mảnh | tăng `min_area_rel`, `min_thickness` | Không |
 | Một vật hai mask | giảm `dedup_ios` | Không |
-| Hai class tranh một vật | thêm vào `exclusive_classes` | Không |
+| Hai class tranh một vật | bật module `exclusive`, thêm vào `exclusive_classes` | Không |
 
 ## Output trong `runs/<run>/`
 `final/<ảnh>.json` (id, label, center, mask), `final/<ảnh>_view.jpg`, `coco.json`, `review.csv` (ảnh nên duyệt
