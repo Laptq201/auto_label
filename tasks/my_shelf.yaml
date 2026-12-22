@@ -1,0 +1,52 @@
+task: my_shelf
+
+classes:
+  product:
+    definition: >
+      Một đơn vị hàng bán được: chai, hộp, gói, thùng. Mask bao cả vật, gồm mọi mặt nhìn thấy.
+      Vật bị che thì chỉ lấy phần nhìn thấy. Không tính khay trưng bày, bảng giá, kệ,
+      biển quảng cáo. Hiện khay vẫn lẫn trong kết quả, chờ module gán nhãn riêng cho nó.
+    prompts: {"product": 0.6, "box": 0.6}
+
+modules:
+  find: [sam3]                # pf_rpn TẮT: trên shelf_001 cả 14 mask nó thêm đều sai (hoa giấy, mũ, biển, khay)
+  filter: [dedup, shape]      # exclude đang TẮT: trên 20 ảnh lạ nó làm mất 52 sản phẩm đúng (reports/holdout1_ket_qua.md)
+  understand: []              # verify (Qwen) đang TẮT: chưa hơn việc chỉnh ngưỡng SAM3 (reports/verify1_ket_qua.md)
+
+verify:                       # chỉ có tác dụng khi thêm 'verify' vào modules.understand. Qwen trả lời trắc nghiệm cho từng mask
+  labels:                     # nhãn của class phải có mặt; nhãn khác được gán riêng thay vì xoá
+    product: "one complete item for sale, such as a bottle, box, bag, can, tube or carton"
+    part: "only a piece of an item, such as a cap, a printed label, a logo or one side of a box"
+    hidden: "a dark gap between items, or the small visible sliver of an item that is mostly hidden behind others"
+    group: "several separate items together"
+    tray: "a display tray, open carton or basket that holds other items"
+    sign: "a price tag, shelf label, sign or poster"
+    background: "shelf, wall, floor, hook or anything that is not merchandise"
+  drop: [part, hidden, group, background]
+  styles: [dim]               # dim tốt hơn outline và rẻ bằng nửa so với dùng cả hai
+  candidate_score: 0.3
+  accept: 1.01                # không cứu mask điểm thấp: làm vậy mất precision nhiều hơn được recall
+  reject: 0.1
+
+pf_rpn:                       # tìm vật mà prompt không gọi tên được (hàng treo, đồ trang trí)
+  label: product
+  threshold: 0.9
+
+naming:                       # chỉ có tác dụng khi thêm 'naming' vào modules.understand. Đọc thương hiệu, tên, loại hàng
+  model: tencent/WeMM-Ecom-4B # đọc được nhiều hơn. Thay thế: Qwen/Qwen3-VL-4B-Instruct + prompt: read_first (ít ghi sai hơn)
+  prompt: short               # so hai model: reports/naming2_ket_qua.md
+  types: [beverage, food, oral_care, body_care, medicine_health, feminine_hygiene, air_freshener, household_other]
+
+exclude:                      # chỉ có tác dụng khi thêm 'exclude' vào modules.filter
+  prompts: {"display tray": 0.1, "price tag": 0.4}   # khay thường chỉ được 0,1-0,25 điểm
+  present_score: 0.4          # nên chỉ tính khi ảnh có ít nhất một khay rõ (chọn trên pilot 2)
+
+predict: {tile: 768, overlap: 0.25}
+
+postprocess:                  # chọn trên 5 ảnh dev của pilot 1
+  min_area_rel: 0.2           # bỏ nắp chai, mảnh nhỏ
+  min_thickness: 0.4          # bỏ cạnh hộp, vệt mảnh
+
+gates:
+  recall: [0.95, 0.85]
+  precision: [0.90, 0.80]
