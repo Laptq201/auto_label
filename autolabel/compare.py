@@ -16,12 +16,12 @@ def variants(cfg):
     yield "current", cfg
     on = cfg["modules"]["filter"]
     for name, m in REGISTRY.items():
-        if m.stage == "find" or not m.configured(cfg):
+        if not m.configured(cfg) or cfg["modules"][m.stage] == [name] and m.stage == "find":
             continue
-        if m.stage == "understand":
+        if m.stage != "filter":
             c = copy.deepcopy(cfg)
-            on_now = name in c["modules"]["understand"]
-            (c["modules"]["understand"].remove if on_now else c["modules"]["understand"].append)(name)
+            on_now = name in c["modules"][m.stage]
+            (c["modules"][m.stage].remove if on_now else c["modules"][m.stage].append)(name)
             yield f"{'-' if on_now else '+'} {name}", c
             continue
         c = copy.deepcopy(cfg)

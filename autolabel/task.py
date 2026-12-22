@@ -14,6 +14,7 @@ DEFAULTS = {
     "classes": None,          # {name: {definition, prompts: {text: threshold}}}
     "modules": {"find": ["sam3"], "filter": ["dedup", "shape"], "understand": []},
     "exclude": {"prompts": {}, "iou": 0.5, "present_score": 0.0},
+    "pf_rpn": {"label": None, "threshold": 0.9, "mask_score": 0.8, "min_box_iou": 0.5},
     "verify": {"model": "Qwen/Qwen3-VL-4B-Instruct", "labels": {}, "drop": [], "styles": ["dim"], "side": 384,
                "batch": 16, "candidate_score": 0.3, "accept": 0.5, "reject": 0.3},
     "predict": {"raw_threshold": 0.1, "mask_threshold": 0.5, "full_pass": True,
@@ -97,7 +98,7 @@ def parse_task(raw):
 def idle_settings(cfg):
     """Modules that have settings in the task but are switched off."""
     on = {n for v in cfg["modules"].values() for n in v}
-    return [n for n, m in REGISTRY.items() if n not in on and m.stage != "find" and m.configured(cfg)]
+    return [n for n, m in REGISTRY.items() if n not in on and n != "sam3" and m.configured(cfg)]
 
 
 def load_task(path):

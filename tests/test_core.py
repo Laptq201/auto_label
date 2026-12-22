@@ -15,6 +15,7 @@ from autolabel.post import postprocess_image
 from autolabel.predict import predict, raw_path, write_gz
 from autolabel.seg import StubRunner, detect, tile_grid
 from autolabel.compare import compare
+from autolabel.pf_rpn import mask_path
 from autolabel.verify import cache_path, seg_key, view
 from autolabel.task import TaskError, all_prompts, idle_settings, load_task, parse_task
 
@@ -222,6 +223,26 @@ def test_verify_accepts_drops_relabels_and_asks_for_missing_answers(tmp_path):
     assert postprocess_image(off, tmp_path, "x.jpg")["n_segments"] == 3
     with pytest.raises(TaskError, match="missing class 'a'"):
         task(modules={"understand": ["verify"]}, verify={"labels": {"tray": "x"}})
+
+
+def test_pf_rpn_fills_gaps_but_never_replaces_a_text_detection(tmp_path):
+    save_raw(tmp_path, "a", [rect(0, 0, 20, 20, 0.6)])
+    rows = [("same object", rect(0, 0, 21, 20, 1.2), [0, 0, 21, 20]), ("new", rect(30, 0, 50, 20, 1.0), [30, 0, 50, 20]),
+            ("weak", rect(55, 0, 75, 20, 0.85), [55, 0, 75, 20]), ("mask ignores box", rect(30, 30, 35, 35, 1.0), [30, 30, 60, 55])]
+    write_gz(mask_path(tmp_path, "x.jpg"), {"image": "x.jpg", "size": [W, H], "predict": {}, "segments": [
+        {**to_json([s], "pf_rpn")[0], "box": b} for _, s, b in rows]})
+    cfg = task(modules={"find": ["sam3", "pf_rpn"]}, pf_rpn={"label": "a"})
+    d = postprocess_image(cfg, tmp_path, "x.jpg")
+    assert [(s["bbox"][0], s["source"]) for s in d["segments"]] == [(0, "a"), (30, "pf_rpn")]
+    assert d["segments"][1]["score"] < 0.5 and d["segments"][1]["label"] == "a"
+    gt = coco_gt([("a", rows[0][1]), ("a", rows[1][1])])
+    got = {r["variant"]: r for r in compare(cfg, ["x.jpg"], tmp_path, gt, {"x.jpg"})}
+    assert got["- pf_rpn"]["d_lost"] == 1 and got["- sam3"]["n_pred"] == 2
+    with pytest.raises(TaskError, match="not a class"):
+        task(modules={"find": ["pf_rpn"]}, pf_rpn={"label": "zz"})
+    (tmp_path / "raw" / "a" / "x.json.gz").unlink()
+    alone = task(modules={"find": ["pf_rpn"]}, pf_rpn={"label": "a"})
+    assert postprocess_image(alone, tmp_path, "x.jpg")["n_segments"] == 2
 
 
 def test_view_marks_the_segment_even_at_the_image_border():

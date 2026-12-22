@@ -9,7 +9,7 @@ classes:
     prompts: {"product": 0.6, "box": 0.4}
 
 modules:
-  find: [sam3]
+  find: [sam3, pf_rpn]
   filter: [dedup, shape]      # exclude đang TẮT: trên 20 ảnh lạ nó làm mất 52 sản phẩm đúng (reports/holdout1_ket_qua.md)
   understand: []              # verify (Qwen) đang TẮT: chưa hơn việc chỉnh ngưỡng SAM3 (reports/verify1_ket_qua.md)
 
@@ -27,6 +27,10 @@ verify:                       # chỉ có tác dụng khi thêm 'verify' vào mo
   candidate_score: 0.3
   accept: 1.01                # không cứu mask điểm thấp: làm vậy mất precision nhiều hơn được recall
   reject: 0.1
+
+pf_rpn:                       # tìm vật mà prompt không gọi tên được (hàng treo, đồ trang trí)
+  label: product
+  threshold: 0.9
 
 exclude:                      # chỉ có tác dụng khi thêm 'exclude' vào modules.filter
   prompts: {"display tray": 0.1, "price tag": 0.4}   # khay thường chỉ được 0,1-0,25 điểm

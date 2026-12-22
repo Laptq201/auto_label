@@ -204,4 +204,4 @@ class Exclusive(Module):
         return segs
 
 
-from . import verify  # noqa: E402,F401  (registers the module)
+from . import pf_rpn, verify  # noqa: E402,F401  (registers the modules)
