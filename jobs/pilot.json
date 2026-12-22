@@ -59,5 +59,6 @@
       "merge": "greedy",
       "ios": 0.6
     }
-  ]
+  ],
+  "final_threshold": 0.6
 }

@@ -13,7 +13,7 @@ import time
 import traceback
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image
 
 from . import evalseg
 from .common import to_json
@@ -32,15 +32,6 @@ def write_json(path, obj):
     with open(tmp, "w") as f:
         json.dump(obj, f)
     os.replace(tmp, path)
-
-
-def overlay(img, segs, path, max_side=1280):
-    im = img.copy()
-    dr = ImageDraw.Draw(im)
-    for s in segs:
-        dr.rectangle(s["bbox"], outline=(255, 0, 0), width=max(2, img.size[0] // 600))
-    im.thumbnail((max_side, max_side))
-    im.save(path, quality=85)
 
 
 def stage(out, name, fn, summary):
@@ -63,7 +54,7 @@ def segment_stage(job, out, runner, images):
     for v in job["variants"]:
         vdir = os.path.join(out, "seg", v["name"])
         os.makedirs(vdir, exist_ok=True)
-        for i, path in enumerate(images):
+        for path in images:
             name = os.path.basename(path)
             dst = os.path.join(vdir, os.path.splitext(name)[0] + ".json")
             if os.path.exists(dst):
@@ -77,8 +68,6 @@ def segment_stage(job, out, runner, images):
             segs, n_raw = run_variant(runner, img, v)
             write_json(dst, {"image": name, "size": list(img.size), "variant": v, "n_raw": n_raw,
                              "n_segments": len(segs), "segments": to_json(segs, v["prompt"])})
-            if i == 0:
-                overlay(img, segs, os.path.join(out, f"overlay_{v['name']}_{os.path.splitext(name)[0]}.jpg"))
             done += 1
             log(out, {"stage": "seg", "variant": v["name"], "image": name, "n_raw": n_raw,
                       "n_seg": len(segs), "forwards": runner.forwards - f0, "sec": round(time.time() - t, 1)})
@@ -146,6 +135,25 @@ def export_stage(job, out, best_variant):
             "T8": "PASS" if bad == 0 and n > 0 else "FAIL"}
 
 
+def final_stage(job, out, images, variant, threshold):
+    """Final deliverable: whole-object masks with an id inside each, as json + rendered jpg."""
+    import cv2
+    from .render import draw, finalize
+    dst = os.path.join(out, "final")
+    os.makedirs(dst, exist_ok=True)
+    docs, n = load_variant_docs(out, variant), 0
+    for path in images:
+        name = os.path.basename(path)
+        if name not in docs:
+            continue
+        doc = finalize(docs[name], threshold)
+        stem = os.path.splitext(name)[0]
+        write_json(os.path.join(dst, stem + ".json"), doc)
+        cv2.imwrite(os.path.join(dst, stem + ".jpg"), draw(cv2.imread(path), doc))
+        n += doc["n_segments"]
+    return {"variant": variant, "threshold": threshold, "segments": n}
+
+
 def next_actions(summary):
     acts = []
     st = summary["stages"]
@@ -202,6 +210,8 @@ def main():
     if cands:
         summary["best_variant"] = max(cands, key=lambda k: (cands[k]["AP"] or 0))
         stage(a.out, "export", lambda: export_stage(job, a.out, summary["best_variant"]), summary)
+        thr = job.get("final_threshold", float(cands[summary["best_variant"]]["thr"]))
+        stage(a.out, "final", lambda: final_stage(job, a.out, images, summary["best_variant"], thr), summary)
     summary["next_actions"] = next_actions(summary)
     write_json(os.path.join(a.out, "summary.json"), summary)
     print(json.dumps({k: summary[k] for k in ("best_variant", "next_actions") if k in summary},

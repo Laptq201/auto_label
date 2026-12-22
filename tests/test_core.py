@@ -130,8 +130,34 @@ def test_session_dry_run(tmp_path):
     assert all(st["status"] == "ok" for st in s["stages"].values()), s["stages"]
     assert s["stages"]["export"]["result"]["T8"] == "PASS"
     assert "T1_tiling" in s["stages"]["eval"]["result"] and s["next_actions"]
+    assert len(list((out / "final").glob("*.jpg"))) == 2
     # Resume: second run does no segmentation work.
     r2 = subprocess.run([sys.executable, "-m", "autolabel.run_session", str(jp), "--out", str(out), "--stub"],
                         capture_output=True, text=True)
     s2 = json.load(open(out / "summary.json"))
     assert s2["stages"]["segment"]["result"]["done"] == 0
+
+
+def test_final_center_is_inside_mask_and_ids_are_sequential():
+    from autolabel.render import finalize
+    m = np.zeros((60, 80), bool)
+    m[5:55, 5:15] = True   # L shape: the bbox center is not on the object
+    m[45:55, 5:70] = True
+    doc = {"image": "x.jpg", "size": [80, 60],
+           "segments": to_json([make_segment(m, 0.9), rect(60, 80, 40, 5, 60, 25, 0.8),
+                                rect(60, 80, 62, 5, 70, 15, 0.2)], "product")}
+    f = finalize(doc, 0.5)
+    assert [s["id"] for s in f["segments"]] == [1, 2]
+    for s in f["segments"]:
+        x, y = s["center"]
+        assert segment_full_mask(s, 80, 60)[y, x]
+
+
+def test_ensemble_uses_per_prompt_threshold_and_dedups():
+    from autolabel.ensemble import combine
+    a = {"image": "x", "size": [80, 60], "variant": {"name": "a"},
+         "segments": to_json([rect(60, 80, 0, 0, 20, 20, 0.9), rect(60, 80, 30, 0, 50, 20, 0.4)], "product")}
+    b = {"image": "x", "size": [80, 60], "variant": {"name": "b"},
+         "segments": to_json([rect(60, 80, 1, 0, 20, 20, 0.5), rect(60, 80, 30, 0, 50, 20, 0.45)], "box")}
+    d = combine([(a, 0.6), (b, 0.3)])
+    assert sorted(s["bbox"][0] for s in d["segments"]) == [0, 30]

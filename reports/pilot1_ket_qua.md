@@ -16,3 +16,12 @@ Recall/precision ở IoU box 0,5; ngưỡng score chọn theo F1 trên chính 10
 - Một số "false positive" là sản phẩm thật không có trong GT (thẻ quà tặng, hàng ở kệ bên).
 - Lỗi thật: mảnh nhỏ (nắp chai, cạnh hộp), giỏ hàng lộn xộn ở test_104.
 - Tốc độ 1,33 s/forward, đỉnh VRAM 7,94 GB, phần segment 8,4 phút, tổng khoảng 0,3 CU cho máy al2.
+
+## Output cuối: segment có id ở giữa (quyết định 2026-12-22)
+
+- Mỗi vật là một mask bao cả vật (thùng: mọi mặt nhìn thấy). `id` vẽ tại `center`, điểm nằm sâu nhất trong mask. Không dùng box làm output.
+- Vì vậy box GT của SKU-110K (chỉ mặt trước) chỉ còn là số tham khảo; cần GT dạng mask để chấm đúng.
+- Prompt "box" yếu trên cả bộ nhưng mạnh với thùng. test_1067, số mask ở mảng thùng bên phải: "product" 0,6 được 1; "box" 0,4-0,5 được khoảng 66-76.
+- Gộp "product" >= 0,6 với "box" >= 0,4 (`autolabel/ensemble.py`), theo box GT: recall 0,850, precision 0,581 (chỉ "product" 0,6: 0,824 / 0,694).
+- Precision giảm một phần do "box" khoanh khay trưng bày (test_1003) và thùng, hộp không có trong GT; chưa đo tỉ lệ.
+- Còn lỗi: mặt trên chồng thùng bị gộp hoặc tách (45, 113, 114, 120 ở test_1067), mảnh hẹp của hàng phía sau.
