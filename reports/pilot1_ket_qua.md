@@ -1,18 +1,18 @@
 # Pilot 1 (2026-12-22): SAM3 trên 10 ảnh SKU-110K, Colab T4, commit 7961b37
 
-Recall/precision ở IoU box 0,5; ngưỡng score chọn theo F1 trên chính 10 ảnh này (lạc quan).
+Recall/precision ở IoU box 0,5; ngưỡng score chọn theo F1 trên chính 10 ảnh này (lạc quan). V0, V1, V3 quét 0,1-0,5; V2 quét 0,1-0,9.
 
 | Biến thể | Recall | Precision | AP50 | AP | Ngưỡng |
 |---|---|---|---|---|---|
 | V0 cách cũ (cả ảnh, "box", union-find) | 0,297 | 0,573 | 0,230 | 0,119 | 0,4 |
 | V1 cả ảnh, "product" | 0,589 | 0,577 | 0,457 | 0,237 | 0,1 |
-| V2 tiling 768 px, "product" | 0,824 | 0,694 | 0,762 | 0,401 | 0,6 |
+| V2 tiling 768 px, "product" | 0,764 | 0,778 | 0,762 | 0,401 | 0,7 |
 | V3 tiling 768 px, "box" | 0,373 | 0,534 | 0,347 | 0,186 | 0,5 |
 
 - T0 PASS, T1 PASS (+27,5 điểm recall ở ngưỡng 0,1), T8 PASS (2.885 mask khớp từng pixel).
-- T3 recall FAIL (< 0,85), T4 precision FAIL (< 0,80), T5 đếm FAIL (17% ở ngưỡng 0,6), T6 trùng PASS, phân mảnh/gộp REVIEW (6,7%).
+- T3 recall FAIL (< 0,85), T4 precision FAIL (< 0,80), T5 đếm REVIEW (lệch 9,5%), T6 trùng PASS (0,4%), phân mảnh/gộp REVIEW (6,1%).
 - Trần recall của V2 là 0,863 ở ngưỡng 0,1: hạ ngưỡng không cứu được phần còn sót.
-- test_1067 (recall 0,20): GT chỉ khoanh mặt trước thùng, SAM3 khoanh cả thùng. Đây là lệch quy ước nhãn, một phần không phải lỗi model.
+- test_1067 (recall 0,20 ở ngưỡng 0,6): GT chỉ khoanh mặt trước thùng, SAM3 khoanh cả thùng. Đây là lệch quy ước nhãn, một phần không phải lỗi model. Bỏ ảnh này, V2 ở ngưỡng 0,7 đạt recall 0,797 / precision 0,797.
 - Một số "false positive" là sản phẩm thật không có trong GT (thẻ quà tặng, hàng ở kệ bên).
 - Lỗi thật: mảnh nhỏ (nắp chai, cạnh hộp), giỏ hàng lộn xộn ở test_104.
 - Tốc độ 1,33 s/forward, đỉnh VRAM 7,94 GB, phần segment 8,4 phút, tổng khoảng 0,3 CU cho máy al2.
