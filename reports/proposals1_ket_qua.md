@@ -43,3 +43,5 @@ PF-RPN ra box theo ô, SAM3 (trọng số thật, gợi ý bằng box) đổi th
   được tìm ra khi xem ảnh test_681; trên dev không đổi.
 - test_681: recall từ gần 0 lên 0,23, precision 0,38.
 - 20 ảnh test đã dùng để ra nhiều quyết định, không còn là ảnh lạ. Cần ảnh mới để có số khách quan.
+
+**Đo lại trên 40 ảnh mới:** 0,755 / 0,723, thấp hơn bảng trên. Xem `holdout2_ket_qua.md`.
