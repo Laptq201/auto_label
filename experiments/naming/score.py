@@ -33,3 +33,20 @@ for o in K[1:]:
     print(f'{K[0]} - {o}: brand {d.sum():+.0f}, 95% by image {np.percentile(bs, [2.5, 97.5])}, only first {int((d > 0).sum())}, only second {int((d < 0).sum())}')
 for i in range(100):
     if L[i][0] == '?' or any(not (np.isnan(r[i, 0]) or r[i, 0] == 1) or r[i, 2] == 1 for r in R.values()): print(i, L[i][0], {k: A[k][i][:3] for k in K})
+
+# Added after seeing the results: near misses, type difference, and agreement between two models.
+from difflib import SequenceMatcher
+print()
+near = lambda bv, al: not null(bv) and max(SequenceMatcher(None, norm(bv), a).ratio() for a in al) >= .7
+scored = [i for i in range(100) if L[i][0] not in '-?']
+for k in K:
+    w = [i for i in scored if R[k][i, 1] == 1]; n = [i for i in w if near(A[k][i][0], L[i][1])]
+    q = [i for i in range(100) if L[i][0] == '?']
+    print(f'{k}: right {int(np.nansum(R[k][:, 0]))}, near miss {len(n)}, plainly wrong {len(w) - len(n)}, silent {len(scored) - len(w) - int(np.nansum(R[k][:, 0]))}; gave a brand on {sum(not null(A[k][i][0]) for i in q)}/{len(q)} crops the labeller could not read')
+T = {k: np.array([a[3] if len(a) == 4 else 0 for a in A[k]], float) for k in K}
+for a, b in ((K[0], K[2]), (K[0], K[1])):
+    d = T[b] - T[a]; g = np.array([d[im == u].sum() for u in U]); print(f'type {b} - {a}: {d.sum():+.0f}, 95% by image', np.percentile(g[rng.integers(0, len(U), (5000, len(U)))].sum(1), [2.5, 97.5]))
+for a, b in ((K[0], K[2]), (K[0], K[1])):
+    s = [i for i in range(100) if L[i][0] != '?' and not null(A[a][i][0]) and not null(A[b][i][0]) and norm(A[a][i][0]) == norm(A[b][i][0])]
+    ok = sum(R[a][i, 0] == 1 for i in s); print(f'{a} and {b} give the same brand on {len(s)}/{100 - sum(L[i][0] == "?" for i in range(100))}: {ok} right')
+either = sum(R[K[0]][i, 0] == 1 or R[K[2]][i, 0] == 1 for i in scored); print('right in at least one of', K[0], K[2], either, '/', len(scored))

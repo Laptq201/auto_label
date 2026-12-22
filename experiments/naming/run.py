@@ -17,14 +17,16 @@ for spec in sys.argv[3:]:
     name, repo = spec.split('='); repo, rev = repo.split('@')
     try:
         t = time.time(); proc = AutoProcessor.from_pretrained(repo, revision=rev)
-        model = AutoModelForImageTextToText.from_pretrained(repo, revision=rev, dtype=torch.bfloat16, device_map='cuda').eval()
+        model = AutoModelForImageTextToText.from_pretrained(repo, revision=rev, dtype=torch.float16, device_map='cuda').eval()
         load_s = time.time() - t; torch.cuda.reset_peak_memory_stats(); rows, spent = [], 0
-        for k, f in enumerate(files):
+        for k, f in enumerate([files[0]] + files, -1):        # k = -1 warms up (kernel compile), not recorded
             msg = [{'role': 'user', 'content': [{'type': 'image', 'image': load(f)}, {'type': 'text', 'text': PROMPT}]}]
             x = proc.apply_chat_template([msg], tokenize=True, add_generation_prompt=True, enable_thinking=False, return_dict=True, return_tensors='pt').to('cuda')
             t = time.time()
             with torch.inference_mode(): y = model.generate(**x, max_new_tokens=160, do_sample=False)
-            torch.cuda.synchronize(); d = time.time() - t; spent += d
+            torch.cuda.synchronize(); d = time.time() - t
+            if k < 0: continue
+            spent += d
             new = y[0, x['input_ids'].shape[1]:]; txt = proc.decode(new, skip_special_tokens=True)
             rows.append(dict(crop=os.path.basename(f), text=txt, sec=round(d, 2), new_tokens=len(new)))
             if k % 25 == 0: print(name, k, round(d, 1), repr(txt[:150]), flush=True)
