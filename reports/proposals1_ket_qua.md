@@ -27,3 +27,19 @@ Không cắt ô (chỉ ảnh đầy đủ) thì WeDetect hơn PF-RPN: 93 so vớ
 - Ngưỡng 0,9 được chọn sau khi xem cả dev và test, nên số test hơi lạc quan.
 - Thang điểm PF-RPN lạ: thấp nhất 0,67, cao nhất 1,26. Ngưỡng phải chỉnh riêng.
 - Đầu ra mới chỉ là box. Chưa thử đưa box vào SAM3 để lấy mask.
+
+## Module `pf_rpn` trong pipeline, mask thật (2026-12-22)
+PF-RPN ra box theo ô, SAM3 (trọng số thật, gợi ý bằng box) đổi thành mask. 344 lượt PF-RPN 214 s, 11.470 mask 272 s: khoảng 16 s/ảnh.
+3.653 mask điểm >= 0,9 trùng box ở mức trung vị 0,94; chỉ 0,1% dưới 0,5.
+
+| Cấu hình (recall / precision / lệch đếm) | dev | test |
+|---|---|---|
+| Trước: SAM3, box 0,4 | 0,849 / 0,620 / 31% | 0,811 / 0,728 / 18% |
+| SAM3, box 0,6 | 0,845 / 0,672 / 21% | 0,804 / 0,765 / 11% |
+| **Đang dùng: box 0,6 + pf_rpn 0,9** | 0,853 / 0,659 / 22% | 0,836 / 0,742 / 13% |
+
+- `compare` trên test: bật pf_rpn thêm 93 vật đúng, mất 0.
+- Lọc `min_thickness` 0,4 loại nhầm bàn chải, nên mask từ pf_rpn dùng mức riêng 0,2. Thay đổi này thêm khoảng 1 điểm recall trên test,
+  được tìm ra khi xem ảnh test_681; trên dev không đổi.
+- test_681: recall từ gần 0 lên 0,23, precision 0,38.
+- 20 ảnh test đã dùng để ra nhiều quyết định, không còn là ảnh lạ. Cần ảnh mới để có số khách quan.

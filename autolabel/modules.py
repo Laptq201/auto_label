@@ -182,9 +182,9 @@ class Shape(Module):
             big = [s for s in group if s["area"] >= p["min_area"]]
             med = float(np.median([s["area"] for s in big])) if big else 0.0
             for s in group:
+                thin = s.get("min_thickness", p["min_thickness"])      # a find module may set its own limit
                 if s["area"] < max(p["min_area"], p["min_area_rel"] * med) or (
-                        p["min_thickness"]
-                        and 2 * interior_point(s["mask"])[2] / np.sqrt(s["area"]) < p["min_thickness"]):
+                        thin and 2 * interior_point(s["mask"])[2] / np.sqrt(s["area"]) < thin):
                     drop(s, self.name)
         return segs
 

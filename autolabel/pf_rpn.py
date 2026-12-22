@@ -185,6 +185,6 @@ class PfRpn(Module):
                 continue
             rank = min(1.0, max(0.0, (s["score"] - SCORE_LOW) / (SCORE_HIGH - SCORE_LOW)))
             segs.append({**s, "mask": rle_decode(s["rle"], *s["size"]), "source": "pf_rpn", "label": c["label"],
-                         "score": 0.99 * ceiling * rank, "margin": s["score"] - c["threshold"],
+                         "score": 0.99 * ceiling * rank, "margin": s["score"] - c["threshold"], "min_thickness": c["min_thickness"],
                          "attributes": {"pf_rpn_score": s["score"]}})
         return segs

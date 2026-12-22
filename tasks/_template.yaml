@@ -7,7 +7,7 @@ classes:                      # one entry per output label
     prompts: {"my object": 0.5}   # SAM3 text prompt: score threshold (tune on CPU)
 
 modules:                      # switch steps on or off. Run in this order, left to right
-  find: [sam3]                # where candidates come from
+  find: [sam3]                # where candidates come from. Also: pf_rpn (needs pf_rpn.label)
   filter: [dedup, shape]      # also available: exclude, exclusive
   understand: []              # labels / attributes per segment. Available: verify (needs verify.labels)
 

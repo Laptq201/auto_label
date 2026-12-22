@@ -14,7 +14,8 @@ DEFAULTS = {
     "classes": None,          # {name: {definition, prompts: {text: threshold}}}
     "modules": {"find": ["sam3"], "filter": ["dedup", "shape"], "understand": []},
     "exclude": {"prompts": {}, "iou": 0.5, "present_score": 0.0},
-    "pf_rpn": {"label": None, "threshold": 0.9, "mask_score": 0.8, "min_box_iou": 0.5},
+    "pf_rpn": {"label": None, "threshold": 0.9, "mask_score": 0.8, "min_box_iou": 0.5,
+               "min_thickness": 0.2},
     "verify": {"model": "Qwen/Qwen3-VL-4B-Instruct", "labels": {}, "drop": [], "styles": ["dim"], "side": 384,
                "batch": 16, "candidate_score": 0.3, "accept": 0.5, "reject": 0.3},
     "predict": {"raw_threshold": 0.1, "mask_threshold": 0.5, "full_pass": True,

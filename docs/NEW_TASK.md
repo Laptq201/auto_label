@@ -34,6 +34,7 @@ Mỗi task bật tắt module trong mục `modules`. Module tắt thì không ch
 | Khâu | Module | Việc |
 |---|---|---|
 | find | `sam3` | tìm vật bằng prompt |
+| find | `pf_rpn` | tìm vật không cần prompt bằng PF-RPN, SAM3 đổi box thành mask; chỉ lấp chỗ prompt bỏ sót. Đặt `pf_rpn.label` là class nhận mask (GPU, khoảng 16 giây/ảnh trên T4) |
 | filter | `exclude` | bỏ vùng trùng với thứ tìm được bằng `exclude.prompts` |
 | filter | `dedup` | mỗi vật một mask, tính riêng từng class |
 | filter | `shape` | bỏ mảnh nhỏ, vệt mảnh |

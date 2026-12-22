@@ -234,6 +234,11 @@ def test_pf_rpn_fills_gaps_but_never_replaces_a_text_detection(tmp_path):
     cfg = task(modules={"find": ["sam3", "pf_rpn"]}, pf_rpn={"label": "a"})
     d = postprocess_image(cfg, tmp_path, "x.jpg")
     assert [(s["bbox"][0], s["source"]) for s in d["segments"]] == [(0, "a"), (30, "pf_rpn")]
+    long = rect(30, 0, 34, 50, 1.0)                 # a thin object: dropped as a text sliver, kept from pf_rpn
+    write_gz(mask_path(tmp_path, "t.jpg"), {"size": [W, H], "segments": [{**to_json([long], "p")[0], "box": [30, 0, 34, 50]}]})
+    save_raw(tmp_path, "a", [rect(60, 0, 64, 50)], "t.jpg")
+    thin = task(modules=cfg["modules"], pf_rpn={"label": "a"}, postprocess={"min_thickness": 0.4})
+    assert [s["source"] for s in postprocess_image(thin, tmp_path, "t.jpg")["segments"]] == ["pf_rpn"]
     assert d["segments"][1]["score"] < 0.5 and d["segments"][1]["label"] == "a"
     gt = coco_gt([("a", rows[0][1]), ("a", rows[1][1])])
     got = {r["variant"]: r for r in compare(cfg, ["x.jpg"], tmp_path, gt, {"x.jpg"})}
