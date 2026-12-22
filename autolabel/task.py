@@ -19,7 +19,7 @@ DEFAULTS = {
     "verify": {"model": "Qwen/Qwen3-VL-4B-Instruct", "labels": {}, "drop": [], "styles": ["dim"], "side": 384,
                "batch": 16, "candidate_score": 0.3, "accept": 0.5, "reject": 0.3},
     "naming": {"model": "tencent/WeMM-Ecom-4B", "prompt": "short", "subject": "retail product", "types": [],
-               "same_item": 0.9, "reads_per_group": 2, "batch": 8, "side": 768, "margin": 0.06,
+               "same_item": 0.85, "reads_per_group": 2, "batch": 8, "side": 768, "margin": 0.06,
                "embed_model": "facebook/dinov2-base"},
     "predict": {"raw_threshold": 0.1, "mask_threshold": 0.5, "full_pass": True,
                 "tile": 0, "overlap": 0.25, "edge_margin": 3},
