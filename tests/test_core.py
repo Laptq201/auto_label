@@ -130,6 +130,15 @@ def test_exclude_removes_the_tray_but_not_the_product_inside_it(tmp_path):
     assert [s["bbox"] for s in d["segments"]] == [tube["bbox"]] and d["removed"]["excluded"] == 1
 
 
+def test_weak_exclude_needs_one_clear_detection_in_the_image(tmp_path):
+    a, b = rect(0, 0, 20, 20), rect(30, 0, 50, 20)
+    cfg = task(exclude={"prompts": {"tray": 0.1}, "present_score": 0.4})
+    for strong, left in ((0.25, 2), (0.5, 0)):
+        save_raw(tmp_path, "a", [a, b])
+        save_raw(tmp_path, "tray", [{**a, "score": strong}, {**b, "score": 0.12}])
+        assert postprocess_image(cfg, tmp_path, "x.jpg")["n_segments"] == left
+
+
 def test_each_prompt_has_its_own_threshold_and_ids_centers_are_valid(tmp_path):
     ell = np.zeros((H, W), bool)      # L shape: its bbox center is not on the object
     ell[5:55, 5:15] = ell[45:55, 5:70] = True

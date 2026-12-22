@@ -8,7 +8,8 @@ classes:
     prompts: {"product": 0.6, "box": 0.4}
 
 exclude:
-  prompts: {"display tray": 0.4, "price tag": 0.4}   # chưa chạy trên GPU
+  prompts: {"display tray": 0.1, "price tag": 0.4}   # khay thường chỉ được 0,1-0,25 điểm
+  present_score: 0.4          # nên chỉ tính khi ảnh có ít nhất một khay rõ (chọn trên pilot 2)
 
 predict: {tile: 768, overlap: 0.25}
 

@@ -10,7 +10,7 @@ import yaml
 DEFAULTS = {
     "task": None,
     "classes": None,          # {name: {definition, prompts: {text: threshold}}}
-    "exclude": {"prompts": {}, "iou": 0.5},
+    "exclude": {"prompts": {}, "iou": 0.5, "present_score": 0.0},
     "predict": {"raw_threshold": 0.1, "mask_threshold": 0.5, "full_pass": True,
                 "tile": 0, "overlap": 0.25, "edge_margin": 3},
     "postprocess": {"dedup_ios": 0.6, "min_area": 50, "min_area_rel": 0.0, "min_thickness": 0.0,

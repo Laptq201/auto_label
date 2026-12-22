@@ -9,6 +9,8 @@ classes:                      # one entry per output label
 exclude:                      # things the class prompts catch by mistake
   prompts: {}                 # e.g. {"price tag": 0.4}
   iou: 0.5                    # drop a segment when it is the same region as an excluded one
+  present_score: 0.0          # ignore an exclude prompt in images where its best score is below this.
+                              # Lets you set a low prompt threshold without hurting images that lack it
 
 predict:                      # GPU step. Changing these re-runs SAM3
   raw_threshold: 0.1          # keep low: class thresholds above are applied later on CPU

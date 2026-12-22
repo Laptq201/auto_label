@@ -34,6 +34,7 @@ Không dùng cho keypoint, OCR, depth. Phải kiểm tra kỹ với lỗi bề m
 | Bỏ sót vật nhỏ hoặc cảnh rất dày | giảm `predict.tile` | Có |
 | Bỏ sót một kiểu vật | thêm prompt cho class | Có, chỉ chạy prompt mới |
 | Khoanh nhầm thứ khác | thêm vào `exclude.prompts` | Có, chỉ chạy prompt mới |
+| Prompt loại trừ bắt đúng nhưng điểm thấp | hạ ngưỡng của nó, đặt `exclude.present_score` để không hại ảnh khác | Không |
 | Khoanh thừa điểm thấp | tăng ngưỡng của prompt | Không |
 | Mảnh vụn, vệt mảnh | tăng `min_area_rel`, `min_thickness` | Không |
 | Một vật hai mask | giảm `dedup_ios` | Không |

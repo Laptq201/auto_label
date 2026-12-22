@@ -32,5 +32,15 @@ Recall/precision ở IoU box 0,5; ngưỡng score chọn theo F1 trên chính 10
   recall 0,8501, precision 0,5808, trùng khớp bản cũ. Các script cũ (`run_session`, `ensemble`) xem ở commit 6c30a66.
 - Lọc mảnh vụn (`min_area_rel` 0,2, `min_thickness` 0,4), 5 ảnh test: precision 0,693 -> 0,760, recall 0,887 -> 0,886.
   5 ảnh dev (có test_1067): 0,473 -> 0,493, recall 0,803 -> 0,801. Chấm theo box GT, IoU 0,5.
-- Bỏ khay: dùng `exclude.prompts` ("display tray"). Cơ chế đã có test, nhưng CHƯA chạy SAM3 với prompt này,
-  nên chưa biết có bắt đúng khay hay không.
+- Bỏ khay: xem Pilot 2 bên dưới.
+
+## Pilot 2 (2026-12-22): bỏ khay với SAM3 thật, commit e58f463, cùng 10 ảnh, thêm prompt "display tray", "price tag"
+
+- 520 lượt, 0,95 s/lượt, VRAM 7,93 GB. Cả phiên tốn khoảng 0,3 CU.
+- "display tray" nhận đúng khay nhưng điểm thấp (phần lớn 0,1-0,25, cao nhất 0,52). Ngưỡng 0,4 ban đầu chỉ bỏ 4 mask: KHÔNG đạt.
+- Hạ xuống 0,1 cho mọi ảnh: bỏ được khay nhưng mất 16 hộp ở test_1. Bảo vệ mask điểm cao: không tách được, vì khoảng nửa số khay cũng trên 0,8.
+- Chọn: ngưỡng 0,1, chỉ áp dụng khi ảnh có ít nhất một khay >= 0,4 (`exclude.present_score`).
+  test_1003: 220 -> 154 mask, còn sót 8 khay (đếm bằng mắt). test_1: không mất hộp nào.
+- Loại nhầm: 2 thùng nước ngọt ở test_1067 (Sprite, Dr Pepper trên cùng), 1 hộp ở test_1070, và vài hộp trên bàn phía sau ở test_1067.
+- Luật được chọn trên chính các ảnh này và chỉ một ảnh có khay, nên chưa có bằng chứng nó tổng quát.
+- Cả 10 ảnh: 1.746 -> 1.675 mask. 5 ảnh test: recall 0,884, precision 0,758, AP50 0,820. Vẫn chưa qua cổng precision và đếm.

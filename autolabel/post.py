@@ -47,7 +47,9 @@ def postprocess_image(cfg, out, image_name):
     p = cfg["postprocess"]
     excl_prompts = cfg["exclude"]["prompts"] or {}
     excluded, size = load_raw(out, image_name, excl_prompts) if excl_prompts else ({}, None)
-    excluded = [s for v in excluded.values() for s in v]
+    # A prompt only counts when the image has at least one clear detection of it; then its weaker ones count too.
+    excluded = [s for v in excluded.values() for s in v
+                if max(x["score"] for x in v) >= cfg["exclude"]["present_score"]]
     n = {"excluded": 0, "deduped": 0, "shape": 0}
     per_class = {}
     for cname, c in cfg["classes"].items():
