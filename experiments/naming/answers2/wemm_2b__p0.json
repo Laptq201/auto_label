@@ -1,0 +1,610 @@
+{
+"model": "tencent/WeMM-Ecom-2B",
+"revision": "37b995cd7a356e62bd3bff319135687a4d27df3f",
+"prompt": "p0",
+"load_s": 47.7,
+"sec_per_item": 1.51,
+"vram_gb": 4.45,
+"rows": [
+{
+"crop": "000.png",
+"text": "{\"brand\": \"Crest\", \"name\": \"Crest [HD]\", \"type\": \"oral_care\"}",
+"sec": 1.74,
+"new_tokens": 25
+},
+{
+"crop": "001.png",
+"text": "```json\n{\n  \"brand\": \"beline\",\n  \"name\": \"FOOT BALM FOR DIABETICS\",\n  \"type\": \"body_care\"\n}\n```",
+"sec": 2.28,
+"new_tokens": 44
+},
+{
+"crop": "002.png",
+"text": "{\"brand\": \"Compeed\", \"name\": \"Hühneraugen\", \"type\": \"body_care\"}",
+"sec": 1.43,
+"new_tokens": 26
+},
+{
+"crop": "003.png",
+"text": "{\"brand\": \"the brand printed on the product, copied as written, or null if you cannot read it.\", \"name\": \"the product name or variant printed on it, copied as written, or null if you cannot read it.\", \"type\": \"oral_care\"}",
+"sec": 2.88,
+"new_tokens": 57
+},
+{
+"crop": "004.png",
+"text": "{\"brand\": \"Lapona\", \"name\": \"toothbrush\", \"type\": \"oral_care\"}",
+"sec": 1.32,
+"new_tokens": 25
+},
+{
+"crop": "005.png",
+"text": "{\"brand\": \"DuoRen\", \"name\": \"toothbrush\", \"type\": \"oral_care\"}",
+"sec": 1.45,
+"new_tokens": 25
+},
+{
+"crop": "006.png",
+"text": "{\"brand\": \"bai\", \"name\": \"coconut water\", \"type\": \"beverage\"}",
+"sec": 1.54,
+"new_tokens": 22
+},
+{
+"crop": "007.png",
+"text": "{\"brand\": null, \"name\": null, \"type\": \"beverage\"}",
+"sec": 1.25,
+"new_tokens": 18
+},
+{
+"crop": "008.png",
+"text": "{\"brand\": null, \"name\": null, \"type\": \"beverage\"}",
+"sec": 1.09,
+"new_tokens": 18
+},
+{
+"crop": "009.png",
+"text": "{\"brand\": \"FRY EASE\", \"name\": \"FRY EASE\", \"type\": \"body_care\"}",
+"sec": 1.44,
+"new_tokens": 27
+},
+{
+"crop": "010.png",
+"text": "{\"brand\": \"PANTENE\", \"name\": \"PANTENE\", \"type\": \"body_care\"}",
+"sec": 1.28,
+"new_tokens": 25
+},
+{
+"crop": "011.png",
+"text": "{\"brand\": \"Sprite\", \"name\": \"Sprite\", \"type\": \"beverage\"}",
+"sec": 1.16,
+"new_tokens": 20
+},
+{
+"crop": "012.png",
+"text": "{\"brand\": \"Coca-Cola\", \"name\": \"Coca-Cola\", \"type\": \"beverage\"}",
+"sec": 1.37,
+"new_tokens": 24
+},
+{
+"crop": "013.png",
+"text": "{\"brand\": \"Coca-Cola\", \"name\": \"Coca-Cola\", \"type\": \"beverage\"}",
+"sec": 1.35,
+"new_tokens": 24
+},
+{
+"crop": "014.png",
+"text": "{\"brand\": \"Sunlight\", \"name\": \"Sunlight Water\", \"type\": \"beverage\"}",
+"sec": 1.37,
+"new_tokens": 23
+},
+{
+"crop": "015.png",
+"text": "{\"brand\": \"The Original\", \"name\": \"The Original\", \"type\": \"beverage\"}",
+"sec": 1.56,
+"new_tokens": 22
+},
+{
+"crop": "016.png",
+"text": "{\"brand\": \"Bridgeton\", \"name\": \"Bridgeton\", \"type\": \"beverage\"}",
+"sec": 1.84,
+"new_tokens": 26
+},
+{
+"crop": "017.png",
+"text": "{\"brand\": \"Sunshine\", \"name\": \"Sunshine Water\", \"type\": \"beverage\"}",
+"sec": 1.37,
+"new_tokens": 23
+},
+{
+"crop": "018.png",
+"text": "{\"brand\": \"倍舒特\", \"name\": \"超长超吸收\", \"type\": \"feminine_hygiene\"}",
+"sec": 1.57,
+"new_tokens": 28
+},
+{
+"crop": "019.png",
+"text": "{\"brand\": \"高洁丝\", \"name\": \"高洁丝\", \"type\": \"feminine_hygiene\"}",
+"sec": 1.65,
+"new_tokens": 28
+},
+{
+"crop": "020.png",
+"text": "{\"brand\": \"Pain & Fever\", \"name\": \"Pain & Fever\", \"type\": \"medicine_health\"}",
+"sec": 1.48,
+"new_tokens": 26
+},
+{
+"crop": "021.png",
+"text": "{\"brand\": \"GentleLAX\", \"name\": \"GentleLAX\", \"type\": \"medicine_health\"}",
+"sec": 1.55,
+"new_tokens": 28
+},
+{
+"crop": "022.png",
+"text": "{\"brand\": \"Benadryl\", \"name\": \"Allergy ONE DAY\", \"type\": \"medicine_health\"}",
+"sec": 1.48,
+"new_tokens": 26
+},
+{
+"crop": "023.png",
+"text": "{\"brand\": \"ASDA+\", \"name\": \"DUAL ACTION BLACKCURRANT FLAVOUR\", \"type\": \"medicine_health\"}",
+"sec": 2.17,
+"new_tokens": 30
+},
+{
+"crop": "024.png",
+"text": "{\"brand\": \"LEMSIP\", \"name\": \"COLD & FLU\", \"type\": \"medicine_health\"}",
+"sec": 1.78,
+"new_tokens": 26
+},
+{
+"crop": "025.png",
+"text": "{\"brand\": \"Calpol\", \"name\": \"Infant\", \"type\": \"medicine_health\"}",
+"sec": 1.28,
+"new_tokens": 22
+},
+{
+"crop": "026.png",
+"text": "{\"brand\": \"Sprite\", \"name\": \"Sprite\", \"type\": \"beverage\"}",
+"sec": 1.15,
+"new_tokens": 20
+},
+{
+"crop": "027.png",
+"text": "{\"brand\": \"Diet Rite\", \"name\": \"Pure Zero Cola\", \"type\": \"beverage\"}",
+"sec": 1.46,
+"new_tokens": 25
+},
+{
+"crop": "028.png",
+"text": "{\"brand\": \"Pepsi\", \"name\": \"Pepsi\", \"type\": \"beverage\"}",
+"sec": 1.45,
+"new_tokens": 22
+},
+{
+"crop": "029.png",
+"text": "{\"brand\": \"Mountain Dew\", \"name\": \"Mountain Dew\", \"type\": \"beverage\"}",
+"sec": 1.46,
+"new_tokens": 22
+},
+{
+"crop": "030.png",
+"text": "{\"brand\": \"Dr Pepper\", \"name\": \"Dr Pepper\", \"type\": \"beverage\"}",
+"sec": 1.46,
+"new_tokens": 22
+},
+{
+"crop": "031.png",
+"text": "{\"brand\": \"Sprite\", \"name\": \"Sprite\", \"type\": \"beverage\"}",
+"sec": 1.24,
+"new_tokens": 20
+},
+{
+"crop": "032.png",
+"text": "{\"brand\": \"Mountain Dew\", \"name\": \"Mountain Dew\", \"type\": \"beverage\"}",
+"sec": 1.63,
+"new_tokens": 22
+},
+{
+"crop": "033.png",
+"text": "{\"brand\": \"Coke\", \"name\": \"Coke\", \"type\": \"beverage\"}",
+"sec": 1.45,
+"new_tokens": 22
+},
+{
+"crop": "034.png",
+"text": "{\"brand\": \"Red Wine\", \"name\": \"Red Wine\", \"type\": \"beverage\"}",
+"sec": 1.35,
+"new_tokens": 22
+},
+{
+"crop": "035.png",
+"text": "{\"brand\": \"Sprite\", \"name\": \"Sprite\", \"type\": \"beverage\"}",
+"sec": 1.16,
+"new_tokens": 20
+},
+{
+"crop": "036.png",
+"text": "{\"brand\": \"Nestle\", \"name\": \"Nestle Green Tea\", \"type\": \"beverage\"}",
+"sec": 1.47,
+"new_tokens": 26
+},
+{
+"crop": "037.png",
+"text": "{\"brand\": \"The Body Shop\", \"name\": \"Body Wash\", \"type\": \"body_care\"}",
+"sec": 1.36,
+"new_tokens": 24
+},
+{
+"crop": "038.png",
+"text": "{\"brand\": \"48\", \"name\": \"Eucalyptus\", \"type\": \"air_freshener\"}",
+"sec": 1.63,
+"new_tokens": 27
+},
+{
+"crop": "039.png",
+"text": "{\"brand\": \"Strepsils\", \"name\": \"Strepsils\", \"type\": \"oral_care\"}",
+"sec": 1.53,
+"new_tokens": 25
+},
+{
+"crop": "040.png",
+"text": "{\"brand\": \"Buttercup\", \"name\": \"original cough syrup\", \"type\": \"medicine_health\"}",
+"sec": 1.54,
+"new_tokens": 24
+},
+{
+"crop": "041.png",
+"text": "{\"brand\": \"Clarityn\", \"name\": \"Clarityn Allergy Long Term\", \"type\": \"medicine_health\"}",
+"sec": 1.94,
+"new_tokens": 28
+},
+{
+"crop": "042.png",
+"text": "{\"brand\": \"Colgate\", \"name\": \"Colgate Toothbrush\", \"type\": \"oral_care\"}",
+"sec": 1.33,
+"new_tokens": 25
+},
+{
+"crop": "043.png",
+"text": "{\"brand\": \"T-ROX\", \"name\": \"黑茶\", \"type\": \"beverage\"}",
+"sec": 1.3,
+"new_tokens": 24
+},
+{
+"crop": "044.png",
+"text": "{\"brand\": \"Daiquiri\", \"name\": \"Daiquiri\", \"type\": \"beverage\"}",
+"sec": 1.4,
+"new_tokens": 26
+},
+{
+"crop": "045.png",
+"text": "{\"brand\": \"EUTHYROL\", \"name\": \"EUTHYROL\", \"type\": \"medicine_health\"}",
+"sec": 1.4,
+"new_tokens": 26
+},
+{
+"crop": "046.png",
+"text": "{\"brand\": \"Colgate\", \"name\": \"Colgate\", \"type\": \"oral_care\"}",
+"sec": 1.38,
+"new_tokens": 23
+},
+{
+"crop": "047.png",
+"text": "{\"brand\": \"SENSODYNE\", \"name\": \"SENSODYNE\", \"type\": \"oral_care\"}",
+"sec": 1.32,
+"new_tokens": 25
+},
+{
+"crop": "048.png",
+"text": "{\"brand\": \"equate\", \"name\": \"Intensive Body Wash\", \"type\": \"body_care\"}",
+"sec": 1.34,
+"new_tokens": 25
+},
+{
+"crop": "049.png",
+"text": "{\"brand\": \"null\", \"name\": \"null\", \"type\": \"body_care\"}",
+"sec": 1.49,
+"new_tokens": 21
+},
+{
+"crop": "050.png",
+"text": "{\"brand\": \"Dove\", \"name\": \"Firming Cleanser\", \"type\": \"body_care\"}",
+"sec": 1.92,
+"new_tokens": 26
+},
+{
+"crop": "051.png",
+"text": "{\"brand\": \"Caress\", \"name\": \"Caress\", \"type\": \"body_care\"}",
+"sec": 1.29,
+"new_tokens": 23
+},
+{
+"crop": "052.png",
+"text": "{\"brand\": \"佳洁士\", \"name\": \"Crest 柠檬茶爽\", \"type\": \"oral_care\"}",
+"sec": 1.45,
+"new_tokens": 28
+},
+{
+"crop": "053.png",
+"text": "{\"brand\": \"Crest\", \"name\": \"佳洁士 多效护理\", \"type\": \"oral_care\"}",
+"sec": 1.5,
+"new_tokens": 28
+},
+{
+"crop": "054.png",
+"text": "{\"brand\": \"Taster's Choice\", \"name\": \"Taster's Choice Coffee\", \"type\": \"beverage\"}",
+"sec": 1.53,
+"new_tokens": 27
+},
+{
+"crop": "055.png",
+"text": "{\"brand\": \"Starbucks\", \"name\": \"Double Shot Energy\", \"type\": \"beverage\"}",
+"sec": 1.28,
+"new_tokens": 23
+},
+{
+"crop": "056.png",
+"text": "{\"brand\": \"Great Value\", \"name\": \"Original\", \"type\": \"beverage\"}",
+"sec": 1.32,
+"new_tokens": 21
+},
+{
+"crop": "057.png",
+"text": "{\"brand\": \"Colgate\", \"name\": \"Advanced White\", \"type\": \"oral_care\"}",
+"sec": 1.25,
+"new_tokens": 23
+},
+{
+"crop": "058.png",
+"text": "{\"brand\": \"Colgate\", \"name\": \"Colgate\", \"type\": \"oral_care\"}",
+"sec": 1.67,
+"new_tokens": 23
+},
+{
+"crop": "059.png",
+"text": "{\"brand\": \"innoGin\", \"name\": \"Baby Soft\", \"type\": \"body_care\"}",
+"sec": 1.64,
+"new_tokens": 25
+},
+{
+"crop": "060.png",
+"text": "{\"brand\": \"Pampers\", \"name\": \"Pampers Sensitive\", \"type\": \"feminine_hygiene\"}",
+"sec": 1.58,
+"new_tokens": 30
+},
+{
+"crop": "061.png",
+"text": "{\"brand\": null, \"name\": null, \"type\": \"beverage\"}",
+"sec": 1.07,
+"new_tokens": 18
+},
+{
+"crop": "062.png",
+"text": "{\"brand\": \"AQUA\", \"name\": \"AQUA\", \"type\": \"oral_care\"}",
+"sec": 1.4,
+"new_tokens": 25
+},
+{
+"crop": "063.png",
+"text": "{\"brand\": \"Panex\", \"name\": \"Panex\", \"type\": \"oral_care\"}",
+"sec": 1.2,
+"new_tokens": 23
+},
+{
+"crop": "064.png",
+"text": "{\"brand\": \"碧生源\", \"name\": \"碧生源\", \"type\": \"oral_care\"}",
+"sec": 1.29,
+"new_tokens": 23
+},
+{
+"crop": "065.png",
+"text": "{\"brand\": \"Safeguard\", \"name\": \"Safeguard\", \"type\": \"feminine_hygiene\"}",
+"sec": 1.52,
+"new_tokens": 28
+},
+{
+"crop": "066.png",
+"text": "{\"brand\": \"M\", \"name\": \"M\", \"type\": \"beverage\"}",
+"sec": 1.14,
+"new_tokens": 20
+},
+{
+"crop": "067.png",
+"text": "{\"brand\": \"NONGFU\", \"name\": \"Nongfu Spring\", \"type\": \"beverage\"}",
+"sec": 1.75,
+"new_tokens": 25
+},
+{
+"crop": "068.png",
+"text": "{\"brand\": \"Red Bull\", \"name\": \"Red Bull\", \"type\": \"beverage\"}",
+"sec": 1.53,
+"new_tokens": 22
+},
+{
+"crop": "069.png",
+"text": "{\"brand\": \"Monster\", \"name\": \"Java\", \"type\": \"beverage\"}",
+"sec": 1.15,
+"new_tokens": 20
+},
+{
+"crop": "070.png",
+"text": "{\"brand\": \"propel\", \"name\": \"propel\", \"type\": \"beverage\"}",
+"sec": 1.21,
+"new_tokens": 22
+},
+{
+"crop": "071.png",
+"text": "{\"brand\": \"Great Value\", \"name\": \"Original Fat Free Creamer\", \"type\": \"beverage\"}",
+"sec": 1.47,
+"new_tokens": 25
+},
+{
+"crop": "072.png",
+"text": "{\"brand\": \"Kellogg's\", \"name\": \"Peanut Butter\", \"type\": \"food\"}",
+"sec": 1.5,
+"new_tokens": 24
+},
+{
+"crop": "073.png",
+"text": "{\"brand\": \"GENALIA\", \"name\": \"MOCHA LATTE\", \"type\": \"beverage\"}",
+"sec": 1.47,
+"new_tokens": 25
+},
+{
+"crop": "074.png",
+"text": "{\"brand\": \"CeraVe\", \"name\": \"CeraVe Hydrating Creamy Oil\", \"type\": \"body_care\"}",
+"sec": 1.67,
+"new_tokens": 31
+},
+{
+"crop": "075.png",
+"text": "{\"brand\": null, \"name\": null, \"type\": \"food\"}",
+"sec": 0.99,
+"new_tokens": 17
+},
+{
+"crop": "076.png",
+"text": "{\"brand\": null, \"name\": null, \"type\": \"household_other\"}",
+"sec": 1.43,
+"new_tokens": 19
+},
+{
+"crop": "077.png",
+"text": "{\"brand\": \"the brand printed on the product, copied as written, or null if you cannot read it.\", \"name\": \"the product name or variant printed on it, copied as written, or null if you cannot read it. Do not guess.\", \"type\": \"beverage\"}",
+"sec": 3.4,
+"new_tokens": 60
+},
+{
+"crop": "078.png",
+"text": "{\"brand\": \"the brand printed on the product\", \"name\": \"the product name or variant printed on it\", \"type\": \"beverage\"}",
+"sec": 1.92,
+"new_tokens": 32
+},
+{
+"crop": "079.png",
+"text": "{\"brand\": \"Crest\", \"name\": \"Fresh Mint\", \"type\": \"air_freshener\"}",
+"sec": 1.31,
+"new_tokens": 24
+},
+{
+"crop": "080.png",
+"text": "{\"brand\": \"Coca-Cola\", \"name\": \"Coca-Cola\", \"type\": \"beverage\"}",
+"sec": 1.34,
+"new_tokens": 24
+},
+{
+"crop": "081.png",
+"text": "{\"brand\": \"TUMS\", \"name\": \"TUMS\", \"type\": \"oral_care\"}",
+"sec": 1.41,
+"new_tokens": 25
+},
+{
+"crop": "082.png",
+"text": "{\"brand\": \"Fleet\", \"name\": \"Fleet\", \"type\": \"oral_care\"}",
+"sec": 1.36,
+"new_tokens": 23
+},
+{
+"crop": "083.png",
+"text": "{\"brand\": \"Brisk\", \"name\": \"Brisk Lemon\", \"type\": \"beverage\"}",
+"sec": 1.73,
+"new_tokens": 23
+},
+{
+"crop": "084.png",
+"text": "{\"brand\": \"Febreze\", \"name\": \"Car Air Freshener\", \"type\": \"air_freshener\"}",
+"sec": 1.88,
+"new_tokens": 27
+},
+{
+"crop": "085.png",
+"text": "{\"brand\": \"P&G\", \"name\": \"Air Freshener\", \"type\": \"air_freshener\"}",
+"sec": 1.39,
+"new_tokens": 26
+},
+{
+"crop": "086.png",
+"text": "{\"brand\": \"pure\", \"name\": \"pure\", \"type\": \"air_freshener\"}",
+"sec": 1.28,
+"new_tokens": 22
+},
+{
+"crop": "087.png",
+"text": "{\"brand\": \"笑爽\", \"name\": \"笑爽\", \"type\": \"feminine_hygiene\"}",
+"sec": 1.5,
+"new_tokens": 26
+},
+{
+"crop": "088.png",
+"text": "{\"brand\": \"海飞丝\", \"name\": \"海飞丝\", \"type\": \"feminine_hygiene\"}",
+"sec": 1.6,
+"new_tokens": 28
+},
+{
+"crop": "089.png",
+"text": "{\"brand\": \"笑爽\", \"name\": \"笑爽\", \"type\": \"feminine_hygiene\"}",
+"sec": 1.45,
+"new_tokens": 26
+},
+{
+"crop": "090.png",
+"text": "{\"brand\": \"ABC\", \"name\": \"ABC\", \"type\": \"feminine_hygiene\"}",
+"sec": 1.53,
+"new_tokens": 24
+},
+{
+"crop": "091.png",
+"text": "{\"brand\": \"durex\", \"name\": \"Love\", \"type\": \"feminine_hygiene\"}",
+"sec": 1.79,
+"new_tokens": 26
+},
+{
+"crop": "092.png",
+"text": "{\"brand\": \"KIEFENSTRAU\", \"name\": \"Arnika Schmerz-Salbe\", \"type\": \"medicine_health\"}",
+"sec": 2.05,
+"new_tokens": 31
+},
+{
+"crop": "093.png",
+"text": "{\"brand\": \"Ritex\", \"name\": \"BIO Gleitgel\", \"type\": \"feminine_hygiene\"}",
+"sec": 1.64,
+"new_tokens": 30
+},
+{
+"crop": "094.png",
+"text": "{\"brand\": \"Degree\", \"name\": \"Degree\", \"type\": \"body_care\"}",
+"sec": 1.21,
+"new_tokens": 21
+},
+{
+"crop": "095.png",
+"text": "{\"brand\": \"AXE\", \"name\": \"Dark Intention\", \"type\": \"air_freshener\"}",
+"sec": 1.38,
+"new_tokens": 25
+},
+{
+"crop": "096.png",
+"text": "{\"brand\": \"Degree\", \"name\": \"Degree\", \"type\": \"air_freshener\"}",
+"sec": 1.26,
+"new_tokens": 22
+},
+{
+"crop": "097.png",
+"text": "{\"brand\": \"RIGHT GUARD\", \"name\": \"X-SPRAY\", \"type\": \"air_freshener\"}",
+"sec": 1.5,
+"new_tokens": 27
+},
+{
+"crop": "098.png",
+"text": "{\"brand\": \"高洁丝\", \"name\": \"高洁丝\", \"type\": \"feminine_hygiene\"}",
+"sec": 1.7,
+"new_tokens": 28
+},
+{
+"crop": "099.png",
+"text": "{\"brand\": \"高洁丝\", \"name\": \"高洁丝\", \"type\": \"feminine_hygiene\"}",
+"sec": 1.79,
+"new_tokens": 28
+}
+]
+}

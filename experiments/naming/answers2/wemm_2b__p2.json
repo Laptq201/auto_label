@@ -1,0 +1,610 @@
+{
+"model": "tencent/WeMM-Ecom-2B",
+"revision": "37b995cd7a356e62bd3bff319135687a4d27df3f",
+"prompt": "p2",
+"load_s": 47.7,
+"sec_per_item": 2.66,
+"vram_gb": 4.24,
+"rows": [
+{
+"crop": "000.png",
+"text": "{\n  \"text\": \"Crest [HD] 6X\",\n  \"brand\": \"Crest\",\n  \"name\": \"Crest [HD] 6X\",\n  \"type\": \"oral_care\"\n}",
+"sec": 2.99,
+"new_tokens": 53
+},
+{
+"crop": "001.png",
+"text": "{\n  \"text\": \"beline FOOT BALM FOR DIABETICS for sensitive and dry skin\",\n  \"brand\": \"beline\",\n  \"name\": \"FOOT BALM FOR DIABETICS\",\n  \"type\": \"body_care\"\n}",
+"sec": 3.13,
+"new_tokens": 61
+},
+{
+"crop": "002.png",
+"text": "{\n  \"text\": \"Compeed Hühneraugen\",\n  \"brand\": \"Compeed\",\n  \"name\": \"Hühneraugen\",\n  \"type\": \"body_care\"\n}",
+"sec": 3.25,
+"new_tokens": 49
+},
+{
+"crop": "003.png",
+"text": "{\n  \"text\": \"牙刷\",\n  \"brand\": \"未知\",\n  \"name\": \"牙刷\",\n  \"type\": \"oral_care\"\n}",
+"sec": 2.01,
+"new_tokens": 38
+},
+{
+"crop": "004.png",
+"text": "{\n  \"text\": \"Lapona\",\n  \"brand\": \"Lapona\",\n  \"name\": \"Lapona Toothbrush\",\n  \"type\": \"oral_care\"\n}",
+"sec": 2.37,
+"new_tokens": 46
+},
+{
+"crop": "005.png",
+"text": "{\n  \"text\": \"DuoRen 4U\",\n  \"brand\": \"DuoRen\",\n  \"name\": \"4U\",\n  \"type\": \"oral_care\"\n}",
+"sec": 2.45,
+"new_tokens": 46
+},
+{
+"crop": "006.png",
+"text": "{\n  \"text\": \"bai coconut water\",\n  \"brand\": \"bai\",\n  \"name\": \"coconut water\",\n  \"type\": \"beverage\"\n}",
+"sec": 2.2,
+"new_tokens": 41
+},
+{
+"crop": "007.png",
+"text": "{\n  \"text\": \"\",\n  \"brand\": null,\n  \"name\": null,\n  \"type\": \"beverage\"\n}",
+"sec": 2.14,
+"new_tokens": 33
+},
+{
+"crop": "008.png",
+"text": "{\n  \"text\": \"\",\n  \"brand\": null,\n  \"name\": null,\n  \"type\": \"beverage\"\n}",
+"sec": 2.09,
+"new_tokens": 33
+},
+{
+"crop": "009.png",
+"text": "{\n  \"text\": \"FRY EASE\",\n  \"brand\": \"FRY EASE\",\n  \"name\": \"FRY EASE\",\n  \"type\": \"household_other\"\n}",
+"sec": 2.47,
+"new_tokens": 47
+},
+{
+"crop": "010.png",
+"text": "{\n  \"text\": \"PANTENE\",\n  \"brand\": \"PANTENE\",\n  \"name\": \"\",\n  \"type\": \"body_care\"\n}",
+"sec": 2.05,
+"new_tokens": 40
+},
+{
+"crop": "011.png",
+"text": "{\n  \"text\": \"Sprite\",\n  \"brand\": \"Sprite\",\n  \"name\": \"Sprite\",\n  \"type\": \"beverage\"\n}",
+"sec": 2.12,
+"new_tokens": 37
+},
+{
+"crop": "012.png",
+"text": "{\n  \"text\": \"Coca-Cola\",\n  \"brand\": \"Coca-Cola\",\n  \"name\": \"Coca-Cola\",\n  \"type\": \"beverage\"\n}",
+"sec": 2.34,
+"new_tokens": 43
+},
+{
+"crop": "013.png",
+"text": "{\n  \"text\": \"Coca-Cola\",\n  \"brand\": \"Coca-Cola\",\n  \"name\": \"Coca-Cola\",\n  \"type\": \"beverage\"\n}",
+"sec": 2.92,
+"new_tokens": 43
+},
+{
+"crop": "014.png",
+"text": "{\n  \"text\": \"Sunlight Pure Water\",\n  \"brand\": \"Sunlight\",\n  \"name\": \"Pure Water\",\n  \"type\": \"beverage\"\n}",
+"sec": 2.34,
+"new_tokens": 42
+},
+{
+"crop": "015.png",
+"text": "{\n  \"text\": \"BEER\",\n  \"brand\": \"BEER\",\n  \"name\": \"BEER\",\n  \"type\": \"beverage\"\n}",
+"sec": 2.24,
+"new_tokens": 40
+},
+{
+"crop": "016.png",
+"text": "{\n  \"text\": \"Bourbon\",\n  \"brand\": \"Bourbon\",\n  \"name\": \"Bourbon\",\n  \"type\": \"beverage\"\n}",
+"sec": 2.38,
+"new_tokens": 43
+},
+{
+"crop": "017.png",
+"text": "{\n  \"text\": \"\",\n  \"brand\": null,\n  \"name\": null,\n  \"type\": \"beverage\"\n}",
+"sec": 1.87,
+"new_tokens": 33
+},
+{
+"crop": "018.png",
+"text": "{\n  \"text\": \"倍舒特 超长超吸收 420片\",\n  \"brand\": \"倍舒特\",\n  \"name\": \"倍舒特卫生巾\",\n  \"type\": \"feminine_hygiene\"\n}",
+"sec": 3.76,
+"new_tokens": 58
+},
+{
+"crop": "019.png",
+"text": "{\n  \"text\": \"高洁丝 亲肤无感\",\n  \"brand\": \"高洁丝\",\n  \"name\": \"高洁丝 亲肤无感\",\n  \"type\": \"feminine_hygiene\"\n}",
+"sec": 3.09,
+"new_tokens": 57
+},
+{
+"crop": "020.png",
+"text": "{\n  \"text\": \"Pain & Fever\",\n  \"brand\": \"Pain & Fever\",\n  \"name\": \"Pain & Fever\",\n  \"type\": \"medicine_health\"\n}",
+"sec": 2.45,
+"new_tokens": 46
+},
+{
+"crop": "021.png",
+"text": "{\n  \"text\": \"GentleLAX\",\n  \"brand\": \"GentleLAX\",\n  \"name\": \"GentleLAX\",\n  \"type\": \"medicine_health\"\n}",
+"sec": 2.62,
+"new_tokens": 49
+},
+{
+"crop": "022.png",
+"text": "{\n  \"text\": \"Benadryl Allergy ONETAY\",\n  \"brand\": \"Benadryl\",\n  \"name\": \"ONETAY\",\n  \"type\": \"medicine_health\"\n}",
+"sec": 3.0,
+"new_tokens": 50
+},
+{
+"crop": "023.png",
+"text": "{\n  \"text\": \"ASDA DUAL ACTION BLACKCURRANT FLAVOUR\",\n  \"brand\": \"ASDA\",\n  \"name\": \"Dual Action Blackcurrant Flavour\",\n  \"type\": \"medicine_health\"\n}",
+"sec": 3.41,
+"new_tokens": 55
+},
+{
+"crop": "024.png",
+"text": "{\n  \"text\": \"LEMSIP COLD & FLU\",\n  \"brand\": \"LEMSIP\",\n  \"name\": \"Cold & Flu\",\n  \"type\": \"medicine_health\"\n}",
+"sec": 2.69,
+"new_tokens": 48
+},
+{
+"crop": "025.png",
+"text": "{\n  \"text\": \"Calpol Infant Strawberry\",\n  \"brand\": \"Calpol\",\n  \"name\": \"Infant Strawberry\",\n  \"type\": \"household_other\"\n}",
+"sec": 2.37,
+"new_tokens": 44
+},
+{
+"crop": "026.png",
+"text": "{\n  \"text\": \"Sprite\",\n  \"brand\": \"Sprite\",\n  \"name\": \"Sprite\",\n  \"type\": \"beverage\"\n}",
+"sec": 2.02,
+"new_tokens": 37
+},
+{
+"crop": "027.png",
+"text": "{\n  \"text\": \"Diet Rite Pure Zero Cola\",\n  \"brand\": \"Diet Rite\",\n  \"name\": \"Pure Zero Cola\",\n  \"type\": \"beverage\"\n}",
+"sec": 3.13,
+"new_tokens": 48
+},
+{
+"crop": "028.png",
+"text": "{\n  \"text\": \"Pepsi 12\",\n  \"brand\": \"Pepsi\",\n  \"name\": \"Pepsi\",\n  \"type\": \"beverage\"\n}",
+"sec": 2.59,
+"new_tokens": 43
+},
+{
+"crop": "029.png",
+"text": "{\n  \"text\": \"Mountain Dew\",\n  \"brand\": \"Mountain Dew\",\n  \"name\": \"Mountain Dew\",\n  \"type\": \"beverage\"\n}",
+"sec": 2.35,
+"new_tokens": 40
+},
+{
+"crop": "030.png",
+"text": "{\n  \"text\": \"Dr Pepper\",\n  \"brand\": \"Dr Pepper\",\n  \"name\": \"Dr Pepper\",\n  \"type\": \"beverage\"\n}",
+"sec": 2.34,
+"new_tokens": 40
+},
+{
+"crop": "031.png",
+"text": "{\n  \"text\": \"\",\n  \"brand\": null,\n  \"name\": null,\n  \"type\": \"beverage\"\n}",
+"sec": 1.77,
+"new_tokens": 33
+},
+{
+"crop": "032.png",
+"text": "{\n  \"text\": \"Mountain Dew 12\",\n  \"brand\": \"Mountain Dew\",\n  \"name\": \"Mountain Dew\",\n  \"type\": \"beverage\"\n}",
+"sec": 2.75,
+"new_tokens": 43
+},
+{
+"crop": "033.png",
+"text": "{\n  \"text\": \"Coke\",\n  \"brand\": \"Coke\",\n  \"name\": \"Coke\",\n  \"type\": \"beverage\"\n}",
+"sec": 2.57,
+"new_tokens": 40
+},
+{
+"crop": "034.png",
+"text": "{\n  \"text\": \"Red Wine\",\n  \"brand\": \"Red Wine\",\n  \"name\": \"Red Wine\",\n  \"type\": \"beverage\"\n}",
+"sec": 2.23,
+"new_tokens": 40
+},
+{
+"crop": "035.png",
+"text": "{\n  \"text\": \"Striost\",\n  \"brand\": \"Striost\",\n  \"name\": \"Striost\",\n  \"type\": \"beverage\"\n}",
+"sec": 2.27,
+"new_tokens": 43
+},
+{
+"crop": "036.png",
+"text": "{\n  \"text\": \"\",\n  \"brand\": null,\n  \"name\": null,\n  \"type\": \"beverage\"\n}",
+"sec": 1.77,
+"new_tokens": 33
+},
+{
+"crop": "037.png",
+"text": "{\n  \"text\": \"La Belleza\",\n  \"brand\": \"La Belleza\",\n  \"name\": \"La Belleza\",\n  \"type\": \"household_other\"\n}",
+"sec": 2.38,
+"new_tokens": 44
+},
+{
+"crop": "038.png",
+"text": "{\n  \"text\": \"Eucalyptus\",\n  \"brand\": \"Air Wick\",\n  \"name\": \"Eucalyptus\",\n  \"type\": \"air_freshener\"\n}",
+"sec": 3.35,
+"new_tokens": 48
+},
+{
+"crop": "039.png",
+"text": "{\n  \"text\": \"Strepsils\",\n  \"brand\": \"Strepsils\",\n  \"name\": \"Strepsils\",\n  \"type\": \"oral_care\"\n}",
+"sec": 2.58,
+"new_tokens": 44
+},
+{
+"crop": "040.png",
+"text": "{\n  \"text\": \"Buttercup original cough syrup\",\n  \"brand\": \"Buttercup\",\n  \"name\": \"original cough syrup\",\n  \"type\": \"medicine_health\"\n}",
+"sec": 2.45,
+"new_tokens": 46
+},
+{
+"crop": "041.png",
+"text": "{\n  \"text\": \"Clarityn Allergy Long Term HAVEFEVER?\",\n  \"brand\": \"Clarityn\",\n  \"name\": \"Clarityn Allergy Long Term HAVEFEVER?\",\n  \"type\": \"medicine_health\"\n}",
+"sec": 3.16,
+"new_tokens": 57
+},
+{
+"crop": "042.png",
+"text": "{\n  \"text\": \"Colgate Toothbrush\",\n  \"brand\": \"Colgate\",\n  \"name\": \"Toothbrush\",\n  \"type\": \"oral_care\"\n}",
+"sec": 2.68,
+"new_tokens": 44
+},
+{
+"crop": "043.png",
+"text": "{\n  \"text\": \"黑茶 20倍茶香\",\n  \"brand\": \"TOKYO\",\n  \"name\": \"黑茶\",\n  \"type\": \"beverage\"\n}",
+"sec": 2.8,
+"new_tokens": 46
+},
+{
+"crop": "044.png",
+"text": "{\n  \"text\": \"Daiquiri\",\n  \"brand\": \"Daiquiri\",\n  \"name\": \"Daiquiri\",\n  \"type\": \"beverage\"\n}",
+"sec": 2.55,
+"new_tokens": 46
+},
+{
+"crop": "045.png",
+"text": "{\n  \"text\": \"EUTHYROL\",\n  \"brand\": \"Euthyrol\",\n  \"name\": \"Euthyrol\",\n  \"type\": \"medicine_health\"\n}",
+"sec": 2.45,
+"new_tokens": 46
+},
+{
+"crop": "046.png",
+"text": "{\n  \"text\": \"CONTOUR\",\n  \"brand\": \"Contour\",\n  \"name\": \"Contour\",\n  \"type\": \"oral_care\"\n}",
+"sec": 2.28,
+"new_tokens": 42
+},
+{
+"crop": "047.png",
+"text": "{\n  \"text\": \"SENSODYNE\",\n  \"brand\": \"SENSODYNE\",\n  \"name\": \"SENSODYNE\",\n  \"type\": \"oral_care\"\n}",
+"sec": 2.61,
+"new_tokens": 44
+},
+{
+"crop": "048.png",
+"text": "{\n  \"text\": \"Equate Mineral Oxy Bath Enriching Long Wear\",\n  \"brand\": \"Equate\",\n  \"name\": \"Mineral Oxy Bath Enriching Long Wear\",\n  \"type\": \"body_care\"\n}",
+"sec": 3.48,
+"new_tokens": 58
+},
+{
+"crop": "049.png",
+"text": "{\"text\": \"\", \"brand\": null, \"name\": null, \"type\": \"body_care\"}",
+"sec": 1.38,
+"new_tokens": 23
+},
+{
+"crop": "050.png",
+"text": "{\n  \"text\": \"Dove Fragrance\",\n  \"brand\": \"Dove\",\n  \"name\": \"Fragrance\",\n  \"type\": \"body_care\"\n}",
+"sec": 2.44,
+"new_tokens": 44
+},
+{
+"crop": "051.png",
+"text": "{\n  \"text\": \"Caress\",\n  \"brand\": \"Caress\",\n  \"name\": \"Caress\",\n  \"type\": \"body_care\"\n}",
+"sec": 2.31,
+"new_tokens": 41
+},
+{
+"crop": "052.png",
+"text": "{\n  \"text\": \"佳洁士 Crest 3D炫白 柠檬茶爽\",\n  \"brand\": \"佳洁士 Crest\",\n  \"name\": \"3D炫白 柠檬茶爽\",\n  \"type\": \"oral_care\"\n}",
+"sec": 3.71,
+"new_tokens": 60
+},
+{
+"crop": "053.png",
+"text": "{\n  \"text\": \"佳洁士 Crest 多效护理\",\n  \"brand\": \"佳洁士 Crest\",\n  \"name\": \"多效护理\",\n  \"type\": \"oral_care\"\n}",
+"sec": 3.13,
+"new_tokens": 50
+},
+{
+"crop": "054.png",
+"text": "{\n  \"text\": \"Taster's Choice\",\n  \"brand\": \"Taster's Choice\",\n  \"name\": \"Taster's Choice\",\n  \"type\": \"beverage\"\n}",
+"sec": 2.49,
+"new_tokens": 46
+},
+{
+"crop": "055.png",
+"text": "{\n  \"text\": \"STARBUCKS DOUBLE SHOT ENERGY\",\n  \"brand\": \"Starbucks\",\n  \"name\": \"Double Shot Energy\",\n  \"type\": \"beverage\"\n}",
+"sec": 2.57,
+"new_tokens": 47
+},
+{
+"crop": "056.png",
+"text": "{\n  \"text\": \"Great Value Original\",\n  \"brand\": \"Great Value\",\n  \"name\": \"Original\",\n  \"type\": \"beverage\"\n}",
+"sec": 2.25,
+"new_tokens": 40
+},
+{
+"crop": "057.png",
+"text": "{\n  \"text\": \"Colgate Advanced White\",\n  \"brand\": \"Colgate\",\n  \"name\": \"Advanced White\",\n  \"type\": \"oral_care\"\n}",
+"sec": 2.67,
+"new_tokens": 43
+},
+{
+"crop": "058.png",
+"text": "{\n  \"text\": \"Colgate\",\n  \"brand\": \"Colgate\",\n  \"name\": \"\",\n  \"type\": \"oral_care\"\n}",
+"sec": 2.35,
+"new_tokens": 38
+},
+{
+"crop": "059.png",
+"text": "{\n  \"text\": \"innoGin Baby Soft\",\n  \"brand\": \"innoGin\",\n  \"name\": \"Baby Soft\",\n  \"type\": \"body_care\"\n}",
+"sec": 2.49,
+"new_tokens": 47
+},
+{
+"crop": "060.png",
+"text": "{\"text\": \"\", \"brand\": null, \"name\": null, \"type\": \"feminine_hygiene\"}",
+"sec": 1.46,
+"new_tokens": 26
+},
+{
+"crop": "061.png",
+"text": "{\n  \"text\": \"\",\n  \"brand\": null,\n  \"name\": null,\n  \"type\": \"household_other\"\n}",
+"sec": 1.86,
+"new_tokens": 34
+},
+{
+"crop": "062.png",
+"text": "{\n  \"text\": \"Aroma\",\n  \"brand\": \"Aroma\",\n  \"name\": \"Aroma\",\n  \"type\": \"oral_care\"\n}",
+"sec": 2.22,
+"new_tokens": 41
+},
+{
+"crop": "063.png",
+"text": "{\n  \"text\": \"anex\",\n  \"brand\": \"anex\",\n  \"name\": \"\",\n  \"type\": \"oral_care\"\n}",
+"sec": 2.49,
+"new_tokens": 38
+},
+{
+"crop": "064.png",
+"text": "{\"text\": \"Safeguard\", \"brand\": \"Safeguard\", \"name\": \"Safeguard\", \"type\": \"oral_care\"}",
+"sec": 1.89,
+"new_tokens": 33
+},
+{
+"crop": "065.png",
+"text": "To determine the product details, I need to analyze the image. The image is quite blurry, but I can see a blue and green package with some text. The text appears to be in a non-Latin script, possibly Chinese or Japanese. Given the context of retail products on a shelf, and the visual appearance of a package with a person (possibly a model) and a product, it's likely a food or household item.\n\nLooking closely at the text, it seems to say something like \"Sakura\" or a similar brand name, but it's not clear enough to read definitively. The product appears to be a packaged good, possibly a food item or a household product.\n\nGiven the ambiguity and the low resolution, I will have to make an educated guess based on common retail packaging. The package looks like it could be a food product, possibly a snack or a packaged food item.\n\nHowever, without clear text, I cannot confidently identify the brand or product name.",
+"sec": 10.19,
+"new_tokens": 200
+},
+{
+"crop": "066.png",
+"text": "{\n  \"text\": \"M\",\n  \"brand\": \"M\",\n  \"name\": \"M\",\n  \"type\": \"beverage\"\n}",
+"sec": 2.32,
+"new_tokens": 37
+},
+{
+"crop": "067.png",
+"text": "{\n  \"text\": \"KFC\",\n  \"brand\": \"KFC\",\n  \"name\": \"KFC\",\n  \"type\": \"beverage\"\n}",
+"sec": 2.13,
+"new_tokens": 40
+},
+{
+"crop": "068.png",
+"text": "{\n  \"text\": \"Red Bull\",\n  \"brand\": \"Red Bull\",\n  \"name\": \"Red Bull\",\n  \"type\": \"beverage\"\n}",
+"sec": 2.15,
+"new_tokens": 40
+},
+{
+"crop": "069.png",
+"text": "{\n  \"text\": \"JAVA\",\n  \"brand\": \"Monster\",\n  \"name\": \"Java\",\n  \"type\": \"beverage\"\n}",
+"sec": 2.01,
+"new_tokens": 37
+},
+{
+"crop": "070.png",
+"text": "{\n  \"text\": \"propel\",\n  \"brand\": \"propel\",\n  \"name\": \"propel\",\n  \"type\": \"beverage\"\n}",
+"sec": 2.19,
+"new_tokens": 40
+},
+{
+"crop": "071.png",
+"text": "{\n  \"text\": \"Great Value Original Fat Free Creamer\",\n  \"brand\": \"Great Value\",\n  \"name\": \"Original Fat Free Creamer\",\n  \"type\": \"beverage\"\n}",
+"sec": 3.21,
+"new_tokens": 48
+},
+{
+"crop": "072.png",
+"text": "{\n  \"text\": \"Kellogg's Corn Flakes\",\n  \"brand\": \"Kellogg's\",\n  \"name\": \"Corn Flakes\",\n  \"type\": \"food\"\n}",
+"sec": 2.63,
+"new_tokens": 45
+},
+{
+"crop": "073.png",
+"text": "{\n  \"text\": \"GENALIA MOCHA LATTE\",\n  \"brand\": \"GENALIA\",\n  \"name\": \"Mocha Latte\",\n  \"type\": \"beverage\"\n}",
+"sec": 2.64,
+"new_tokens": 48
+},
+{
+"crop": "074.png",
+"text": "{\n  \"text\": \"CeraVe 30% Hyaluronic Acid Creamy Oil\",\n  \"brand\": \"CeraVe\",\n  \"name\": \"30% Hyaluronic Acid Creamy Oil\",\n  \"type\": \"body_care\"\n}",
+"sec": 3.45,
+"new_tokens": 62
+},
+{
+"crop": "075.png",
+"text": "{\n  \"text\": \"\",\n  \"brand\": null,\n  \"name\": null,\n  \"type\": \"food\"\n}",
+"sec": 1.97,
+"new_tokens": 32
+},
+{
+"crop": "076.png",
+"text": "{\n  \"text\": \"\",\n  \"brand\": null,\n  \"name\": null,\n  \"type\": \"household_other\"\n}",
+"sec": 2.28,
+"new_tokens": 34
+},
+{
+"crop": "077.png",
+"text": "To determine the product details, I need to analyze the image provided.\n\n1.  **Image Analysis**: The image shows a retail product, likely a box or a package, placed on a shelf. The main product in the center is a white box with some graphics.\n2.  **Text Recognition**: I am looking for readable text on the product.\n    *   The top of the box has some text, but it is very blurry and illegible. It looks like \"Scented...\".\n    *   There is a large graphic of a yellowish shape, possibly a lemon or a slice of fruit, on the left side.\n    *   There are lines and shapes that look like a diagram or a map, but no clear words.\n    *   There is a dark rectangular area on the right side, possibly a label or a separate item, but the text is not readable.\n    *   The text on the far right edge is also blurry",
+"sec": 10.22,
+"new_tokens": 200
+},
+{
+"crop": "078.png",
+"text": "{\n  \"text\": \"\",\n  \"brand\": null,\n  \"name\": null,\n  \"type\": \"beverage\"\n}",
+"sec": 2.36,
+"new_tokens": 33
+},
+{
+"crop": "079.png",
+"text": "{\n  \"text\": \"Fresh & Clean Air Freshener\",\n  \"brand\": \"Fresh & Clean\",\n  \"name\": \"Air Freshener\",\n  \"type\": \"air_freshener\"\n}",
+"sec": 2.44,
+"new_tokens": 48
+},
+{
+"crop": "080.png",
+"text": "{\n  \"text\": \"\",\n  \"brand\": null,\n  \"name\": null,\n  \"type\": \"household_other\"\n}",
+"sec": 1.88,
+"new_tokens": 34
+},
+{
+"crop": "081.png",
+"text": "{\n  \"text\": \"TUMS\",\n  \"brand\": \"TUMS\",\n  \"name\": \"TUMS\",\n  \"type\": \"oral_care\"\n}",
+"sec": 2.4,
+"new_tokens": 44
+},
+{
+"crop": "082.png",
+"text": "{\n  \"text\": \"Fleet\",\n  \"brand\": \"Fleet\",\n  \"name\": \"Fleet\",\n  \"type\": \"oral_care\"\n}",
+"sec": 2.18,
+"new_tokens": 41
+},
+{
+"crop": "083.png",
+"text": "{\n  \"text\": \"Brisk Lemon\",\n  \"brand\": \"Brisk\",\n  \"name\": \"Brisk Lemon\",\n  \"type\": \"beverage\"\n}",
+"sec": 2.86,
+"new_tokens": 42
+},
+{
+"crop": "084.png",
+"text": "{\n  \"text\": \"Febreze Car\",\n  \"brand\": \"Febreze\",\n  \"name\": \"Car\",\n  \"type\": \"air_freshener\"\n}",
+"sec": 2.51,
+"new_tokens": 44
+},
+{
+"crop": "085.png",
+"text": "{\"text\": \"\", \"brand\": null, \"name\": null, \"type\": \"air_freshener\"}",
+"sec": 1.35,
+"new_tokens": 24
+},
+{
+"crop": "086.png",
+"text": "{\n  \"text\": \"pure\",\n  \"brand\": \"Pure\",\n  \"name\": \"Pure\",\n  \"type\": \"air_freshener\"\n}",
+"sec": 2.14,
+"new_tokens": 39
+},
+{
+"crop": "087.png",
+"text": "{\n  \"text\": \"笑爽 卫生巾\",\n  \"brand\": \"笑爽\",\n  \"name\": \"卫生巾\",\n  \"type\": \"feminine_hygiene\"\n}",
+"sec": 2.57,
+"new_tokens": 47
+},
+{
+"crop": "088.png",
+"text": "{\n  \"text\": \"海飞丝 柔顺小香\",\n  \"brand\": \"海飞丝\",\n  \"name\": \"柔顺小香\",\n  \"type\": \"feminine_hygiene\"\n}",
+"sec": 3.11,
+"new_tokens": 53
+},
+{
+"crop": "089.png",
+"text": "{\n  \"text\": \"笑爽\",\n  \"brand\": \"笑爽\",\n  \"name\": \"笑爽\",\n  \"type\": \"feminine_hygiene\"\n}",
+"sec": 2.75,
+"new_tokens": 44
+},
+{
+"crop": "090.png",
+"text": "{\n  \"text\": \"ABC\",\n  \"brand\": \"ABC\",\n  \"name\": \"\",\n  \"type\": \"feminine_hygiene\"\n}",
+"sec": 2.26,
+"new_tokens": 39
+},
+{
+"crop": "091.png",
+"text": "{\n  \"text\": \"durex Love\",\n  \"brand\": \"durex\",\n  \"name\": \"Love\",\n  \"type\": \"feminine_hygiene\"\n}",
+"sec": 2.56,
+"new_tokens": 46
+},
+{
+"crop": "092.png",
+"text": "{\n  \"text\": \"Arnika Schmerz-Salbe 25%\",\n  \"brand\": \"Kedderstrau\",\n  \"name\": \"Arnika Schmerz-Salbe\",\n  \"type\": \"medicine_health\"\n}",
+"sec": 2.9,
+"new_tokens": 54
+},
+{
+"crop": "093.png",
+"text": "{\n  \"text\": \"Ritex BIO Gleitgel\",\n  \"brand\": \"Ritex\",\n  \"name\": \"BIO Gleitgel\",\n  \"type\": \"body_care\"\n}",
+"sec": 3.08,
+"new_tokens": 50
+},
+{
+"crop": "094.png",
+"text": "{\n  \"text\": \"Degree Win Fresh Stuff\",\n  \"brand\": \"Degree\",\n  \"name\": \"Degree Win Fresh Stuff\",\n  \"type\": \"body_care\"\n}",
+"sec": 2.55,
+"new_tokens": 44
+},
+{
+"crop": "095.png",
+"text": "{\n  \"text\": \"AXE DARK INTIMATION\",\n  \"brand\": \"AXE\",\n  \"name\": \"Dark Intimation\",\n  \"type\": \"body_care\"\n}",
+"sec": 2.56,
+"new_tokens": 47
+},
+{
+"crop": "096.png",
+"text": "{\n  \"text\": \"Degree Men\",\n  \"brand\": \"Degree\",\n  \"name\": \"Men\",\n  \"type\": \"air_freshener\"\n}",
+"sec": 2.14,
+"new_tokens": 40
+},
+{
+"crop": "097.png",
+"text": "{\n  \"text\": \"RIGHT GUARD X\",\n  \"brand\": \"RIGHT GUARD\",\n  \"name\": \"X\",\n  \"type\": \"body_care\"\n}",
+"sec": 2.36,
+"new_tokens": 43
+},
+{
+"crop": "098.png",
+"text": "{\n  \"text\": \"高洁丝\",\n  \"brand\": \"高洁丝\",\n  \"name\": \"高洁丝\",\n  \"type\": \"feminine_hygiene\"\n}",
+"sec": 3.08,
+"new_tokens": 47
+},
+{
+"crop": "099.png",
+"text": "{\n  \"text\": \"高洁丝 日用240片 超长\",\n  \"brand\": \"高洁丝\",\n  \"name\": \"高洁丝 日用240片 超长\",\n  \"type\": \"feminine_hygiene\"\n}",
+"sec": 3.42,
+"new_tokens": 63
+}
+]
+}
