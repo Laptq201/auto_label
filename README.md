@@ -2,6 +2,20 @@
 
 Pipeline tạo annotation data (segment-first) cho ảnh kệ hàng và dữ liệu tổng quát.
 
+## Dùng nhanh
+
+Một task = một file `tasks/*.yaml`. Hướng dẫn: [docs/NEW_TASK.md](docs/NEW_TASK.md).
+
+```
+autolabel/  khung chung: task (cấu hình), seg + predict (SAM3, GPU), post (hậu xử lý, CPU),
+            score (chấm điểm), render, export_coco, pipeline (CLI)
+tasks/      _template.yaml, retail_shelf.yaml
+colab/      pack.sh, mount_and_start.sh, start_job.py, session.sh
+```
+
+Kết quả đã đo: [reports/pilot1_ket_qua.md](reports/pilot1_ket_qua.md).
+`pipeline/`, `shelf/`, `recog/` là code thử nghiệm cũ, khung mới không dùng.
+
 ## Trạng thái
 
 - Working directory: `~/code/auto_label`

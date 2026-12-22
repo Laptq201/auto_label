@@ -1,19 +1,15 @@
-# Pilot session on a Colab T4 VM (run via: nohup bash /content/session.sh > /content/run.log 2>&1 &).
-# Needs: /content/al_src.tar.gz (from colab/pack.sh), Drive mounted (SAM3 weights, outputs).
-# Last line of a good run: RUN_DONE <run_id>, then SESSION_END.
+# Runs one packed job on a Colab GPU VM (started by colab/start_job.py after Drive is mounted).
+# Outputs go straight to Drive, so a lost VM only loses the image in progress; re-running resumes.
+# Last lines of a good run: RUN_DONE <task>, then SESSION_END.
 set -x
-RUN=${RUN:-pilot1}
-JOB=${JOB:-jobs/pilot.json}
-W=/content/drive/MyDrive/c2d_results/hf_weights/sam3
+rm -rf /content/al && mkdir -p /content/al && tar xzf /content/al_src.tar.gz -C /content/al && cd /content/al
+. ./job.env
 OUT=/content/drive/MyDrive/auto_label_runs/$RUN
-rm -rf /content/al && mkdir -p /content/al && tar xzf /content/al_src.tar.gz -C /content/al
 pip install -q -U transformers accelerate pycocotools 2>&1 | tail -3
-python -c "import transformers, torch; print('transformers', transformers.__version__, 'torch', torch.__version__, torch.cuda.get_device_name(0))"
-mkdir -p /content/models
-[ -f /content/models/sam3/config.json ] || { t=$(date +%s); cp -r $W /content/models/sam3; echo "copy_weights_s $(( $(date +%s) - t ))"; }
+mkdir -p /content/models "$OUT"
+[ -f /content/models/.sam3_ok ] || { rm -rf /content/models/sam3; cp -r /content/drive/MyDrive/c2d_results/hf_weights/sam3 /content/models/sam3 && touch /content/models/.sam3_ok; }
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 AL_SAM3=/content/models/sam3
-unset HF_TOKEN
-mkdir -p $OUT
-cd /content/al && timeout 3h python -m autolabel.run_session $JOB --out $OUT || echo "DRIVER_EXIT $?"
-cp /content/run.log $OUT/run.log 2>/dev/null
+timeout 3h python -m autolabel.pipeline all task.yaml --images data/in --out "$OUT" --budget-min "${BUDGET_MIN:-150}" || echo "DRIVER_EXIT $?"
+tar czf /content/result.tar.gz -C "$(dirname "$OUT")" "$RUN"
+cp /content/run.log "$OUT/run.log"
 echo SESSION_END

@@ -1,0 +1,21 @@
+task: retail_shelf
+
+classes:
+  product:
+    definition: >
+      Một đơn vị hàng bán được: chai, hộp, gói, thùng. Mask bao cả vật, gồm mọi mặt nhìn thấy.
+      Vật bị che thì chỉ lấy phần nhìn thấy. Bỏ khay trưng bày, bảng giá, kệ, biển quảng cáo.
+    prompts: {"product": 0.6, "box": 0.4}
+
+exclude:
+  prompts: {"display tray": 0.4, "price tag": 0.4}   # chưa chạy trên GPU
+
+predict: {tile: 768, overlap: 0.25}
+
+postprocess:                  # chọn trên 5 ảnh dev của pilot 1
+  min_area_rel: 0.2           # bỏ nắp chai, mảnh nhỏ
+  min_thickness: 0.4          # bỏ cạnh hộp, vệt mảnh
+
+gates:
+  recall: [0.95, 0.85]
+  precision: [0.90, 0.80]

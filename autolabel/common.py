@@ -1,4 +1,4 @@
-"""Shared helpers: crop RLE, boxes, mask overlap, fragment merging.
+"""Shared helpers: crop RLE, mask overlap, dedup.
 
 Segment dicts in memory: {"mask": bool crop (h, w), "bbox": [x1, y1, x2, y2], "area": int,
 "score": float, "members": int}. The mask covers only the bbox crop.
@@ -57,55 +57,6 @@ def inter_area(a, b):
                               m2[iy1 - b2[1]:iy2 - b2[1], ix1 - b2[0]:ix2 - b2[0]]).sum())
 
 
-def box_iou(a, b):
-    """IoU of two xyxy boxes."""
-    ix = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
-    iy = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
-    inter = ix * iy
-    ua = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
-    return inter / ua if ua > 0 else 0.0
-
-
-def union_segments(items):
-    x1 = min(k["bbox"][0] for k in items)
-    y1 = min(k["bbox"][1] for k in items)
-    x2 = max(k["bbox"][2] for k in items)
-    y2 = max(k["bbox"][3] for k in items)
-    canvas = np.zeros((y2 - y1, x2 - x1), dtype=bool)
-    for k in items:
-        bx1, by1, bx2, by2 = k["bbox"]
-        canvas[by1 - y1:by2 - y1, bx1 - x1:bx2 - x1] |= k["mask"]
-    return {"mask": canvas, "bbox": [x1, y1, x2, y2], "area": int(canvas.sum()),
-            "score": max(k["score"] for k in items), "members": sum(k["members"] for k in items)}
-
-
-def merge_unionfind(kept, iou_thr=0.3, iom_thr=0.6):
-    """Original merge of segment_text.py (transitive: can chain neighbours). Kept as baseline V0."""
-    n = len(kept)
-    parent = list(range(n))
-
-    def find(x):
-        while parent[x] != x:
-            parent[x] = parent[parent[x]]
-            x = parent[x]
-        return x
-
-    for i in range(n):
-        for j in range(i + 1, n):
-            inter = inter_area(kept[i], kept[j])
-            if inter == 0:
-                continue
-            a, b = kept[i]["area"], kept[j]["area"]
-            if inter / (a + b - inter) > iou_thr or inter / min(a, b) > iom_thr:
-                ra, rb = find(i), find(j)
-                if ra != rb:
-                    parent[rb] = ra
-    groups = {}
-    for i in range(n):
-        groups.setdefault(find(i), []).append(kept[i])
-    return [union_segments(g) if len(g) > 1 else g[0] for g in groups.values()]
-
-
 def dedup_greedy(segs, ios_thr=0.6):
     """Score-ordered, non-transitive dedup: drop a segment whose overlap / smaller area with an
     already kept one exceeds ios_thr. Never unions masks, so neighbours cannot chain."""
@@ -114,6 +65,24 @@ def dedup_greedy(segs, ios_thr=0.6):
         if all(inter_area(s, k) / max(1, min(s["area"], k["area"])) <= ios_thr for k in kept):
             kept.append(s)
     return kept
+
+
+def full_rle(seg, W, H):
+    """Compressed COCO RLE on the full image, built from a segment's crop RLE without a full canvas."""
+    from pycocotools import mask as mu
+    h, w = seg["size"]
+    x1, y1 = seg["bbox"][:2]
+    cols = np.zeros((H, w), dtype=np.uint8)
+    cols[y1:y1 + h] = rle_decode(seg["rle"], h, w)
+    counts = rle_encode(cols)
+    counts[0] += x1 * H
+    tail = (W - x1 - w) * H
+    if tail:
+        if len(counts) % 2:       # odd length: the last run is zeros
+            counts[-1] += tail
+        else:
+            counts.append(tail)
+    return mu.frPyObjects({"size": [H, W], "counts": counts}, H, W)
 
 
 def to_json(segs, label):

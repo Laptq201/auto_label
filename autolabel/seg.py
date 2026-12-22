@@ -3,7 +3,7 @@ import time
 
 import numpy as np
 
-from .common import dedup_greedy, make_segment, merge_unionfind
+from .common import make_segment
 
 
 class Sam3Runner:
@@ -20,7 +20,7 @@ class Sam3Runner:
         self.forwards = 0
         self.forward_s = 0.0
 
-    def __call__(self, img, prompt, threshold, mask_threshold=0.5, min_area=50):
+    def __call__(self, img, prompt, threshold, mask_threshold=0.5, min_area=20):
         """img: PIL RGB. Returns segment dicts in img coordinates."""
         torch = self.torch
         W, H = img.size
@@ -60,7 +60,7 @@ class StubRunner:
         self.forwards = 0
         self.forward_s = 0.0
 
-    def __call__(self, img, prompt, threshold, mask_threshold=0.5, min_area=50):
+    def __call__(self, img, prompt, threshold, mask_threshold=0.5, min_area=20):
         W, H = img.size
         self.forwards += 1
         segs = []
@@ -104,26 +104,18 @@ def touches_inner_edge(seg, tile_box, W, H, margin=3):
             or (tx2 < W and tx2 - x2 < margin) or (ty2 < H and ty2 - y2 < margin))
 
 
-def run_variant(runner, img, v):
-    """Run one variant config on a PIL image. Returns (segments, n_raw)."""
+def detect(runner, img, prompt, p):
+    """All raw detections of one prompt: optional full-image pass plus tiles. No dedup."""
     W, H = img.size
-    raw = []
-    if v.get("mode", "full") in ("full", "tiled"):
-        raw += runner(img, v["prompt"], v["threshold"])
-    if v.get("mode") == "tiled":
-        for tb in tile_grid(W, H, v["tile"], v["overlap"]):
-            if tb == (0, 0, W, H):
-                continue
-            for s in runner(img.crop(tb), v["prompt"], v["threshold"]):
-                x1, y1, x2, y2 = s["bbox"]
-                s["bbox"] = [x1 + tb[0], y1 + tb[1], x2 + tb[0], y2 + tb[1]]
-                if not touches_inner_edge(s, tb, W, H):
-                    raw.append(s)
-    merge = v.get("merge", "none")
-    if merge == "unionfind":
-        segs = merge_unionfind(raw)
-    elif merge == "greedy":
-        segs = dedup_greedy(raw, v.get("ios", 0.6))
-    else:
-        segs = raw
-    return segs, len(raw)
+    thr, mthr = p["raw_threshold"], p["mask_threshold"]
+    tiles = tile_grid(W, H, p["tile"], p["overlap"]) if p["tile"] else []
+    if len(tiles) == 1:
+        tiles = []
+    raw = list(runner(img, prompt, thr, mask_threshold=mthr)) if p["full_pass"] or not tiles else []
+    for tb in tiles:
+        for s in runner(img.crop(tb), prompt, thr, mask_threshold=mthr):
+            x1, y1, x2, y2 = s["bbox"]
+            s["bbox"] = [x1 + tb[0], y1 + tb[1], x2 + tb[0], y2 + tb[1]]
+            if not touches_inner_edge(s, tb, W, H, p["edge_margin"]):
+                raw.append(s)
+    return raw

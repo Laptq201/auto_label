@@ -1,4 +1,5 @@
-"""Pick N SKU-110K test images (finedet/sku110k parquet, box GT) and write jpg + gt.json.
+"""Pick N SKU-110K test images (finedet/sku110k parquet, box GT) and write jpg + gt.json (COCO, boxes only).
+Images alternate between the dev (tuning) and test (held out) splits.
 
 Reads only the needed parquet row groups over HTTP. Images are resized so the long side is
 --max-side, and GT boxes are scaled with them.
@@ -32,7 +33,7 @@ def main():
     rng = np.random.default_rng(a.seed)
     idx = sorted(rng.choice(len(t), size=min(a.n, len(t)), replace=False).tolist())
     os.makedirs(a.out, exist_ok=True)
-    gt = {}
+    gt = {"images": [], "annotations": [], "categories": [{"id": 1, "name": "product"}]}
     for i in idx:
         r = t[i]
         img = Image.open(io.BytesIO(r["image"]["bytes"])).convert("RGB")
@@ -43,8 +44,14 @@ def main():
         img.save(os.path.join(a.out, name), quality=92)
         sx, sy = img.width / r["width"], img.height / r["height"]
         boxes = [[b[0] * sx, b[1] * sy, b[2] * sx, b[3] * sy] for b in r["objects"]["bbox"]]
-        gt[name] = {"size": [img.width, img.height], "boxes": [[round(v, 1) for v in b] for b in boxes],
-                    "source": f"finedet/sku110k test shard {a.shard} rg {a.row_group} row {i}"}
+        n = len(gt["images"]) + 1
+        gt["images"].append({"id": n, "file_name": name, "width": img.width, "height": img.height,
+                             "split": "dev" if n % 2 else "test",
+                             "source": f"finedet/sku110k test shard {a.shard} rg {a.row_group} row {i}"})
+        for b in boxes:
+            gt["annotations"].append({"id": len(gt["annotations"]) + 1, "image_id": n, "category_id": 1,
+                                      "bbox": [round(v, 1) for v in b], "area": round(b[2] * b[3], 1),
+                                      "iscrowd": 0})
         print(name, img.size, len(boxes))
     json.dump(gt, open(os.path.join(a.out, "gt.json"), "w"))
 

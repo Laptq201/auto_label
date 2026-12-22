@@ -25,3 +25,12 @@ Recall/precision ở IoU box 0,5; ngưỡng score chọn theo F1 trên chính 10
 - Gộp "product" >= 0,6 với "box" >= 0,4 (`autolabel/ensemble.py`), theo box GT: recall 0,850, precision 0,581 (chỉ "product" 0,6: 0,824 / 0,694).
 - Precision giảm một phần do "box" khoanh khay trưng bày (test_1003) và thùng, hộp không có trong GT; chưa đo tỉ lệ.
 - Còn lỗi: mặt trên chồng thùng bị gộp hoặc tách (45, 113, 114, 120 ở test_1067), mảnh hẹp của hàng phía sau.
+
+## Chuyển sang khuôn mẫu (2026-12-22)
+
+- `autolabel/` chạy theo `tasks/retail_shelf.yaml`. Đối chiếu trên kết quả thô của pilot 1 (chưa bật lọc mới): 1.875 mask,
+  recall 0,8501, precision 0,5808, trùng khớp bản cũ. Các script cũ (`run_session`, `ensemble`) xem ở commit 6c30a66.
+- Lọc mảnh vụn (`min_area_rel` 0,2, `min_thickness` 0,4), 5 ảnh test: precision 0,693 -> 0,760, recall 0,887 -> 0,886.
+  5 ảnh dev (có test_1067): 0,473 -> 0,493, recall 0,803 -> 0,801. Chấm theo box GT, IoU 0,5.
+- Bỏ khay: dùng `exclude.prompts` ("display tray"). Cơ chế đã có test, nhưng CHƯA chạy SAM3 với prompt này,
+  nên chưa biết có bắt đúng khay hay không.

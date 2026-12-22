@@ -1,0 +1,35 @@
+# Copy to tasks/<name>.yaml. Only this file changes between tasks. Guide: docs/NEW_TASK.md
+task: my_task
+
+classes:                      # one entry per output label
+  my_class:
+    definition: ""            # REQUIRED: what is one object, what is left out, what to do when occluded
+    prompts: {"my object": 0.5}   # SAM3 text prompt: score threshold (tune on CPU)
+
+exclude:                      # things the class prompts catch by mistake
+  prompts: {}                 # e.g. {"price tag": 0.4}
+  iou: 0.5                    # drop a segment when it is the same region as an excluded one
+
+predict:                      # GPU step. Changing these re-runs SAM3
+  raw_threshold: 0.1          # keep low: class thresholds above are applied later on CPU
+  mask_threshold: 0.5
+  full_pass: true             # whole image once: catches objects larger than a tile
+  tile: 0                     # 0 = no tiling. Use tiles when objects are small or > ~100 per image
+  overlap: 0.25               # should exceed the size of a typical object / tile
+  edge_margin: 3
+
+postprocess:                  # CPU step, instant to re-run
+  dedup_ios: 0.6              # same class: overlap / smaller area above this = same object
+  min_area: 50                # px
+  min_area_rel: 0.0           # drop below this fraction of the image's median object area (same class)
+  min_thickness: 0.0          # drop thin slivers: 2 * inner radius / sqrt(area); square = 1, 1:10 bar = 0.3
+  exclusive_classes: []       # groups that cannot overlap, e.g. [[car, truck]]. Others may nest
+
+gates:                        # metric: [PASS, REVIEW]; anything worse is FAIL
+  recall: [0.95, 0.85]
+  precision: [0.90, 0.80]
+  count_err: [0.05, 0.10]
+  dup_rate: [0.02, 0.05]
+  frag_merge_rate: [0.03, 0.08]
+
+eval: {iou: 0.5, max_dets: 300}
