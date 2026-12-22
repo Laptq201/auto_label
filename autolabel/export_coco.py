@@ -16,6 +16,6 @@ def to_coco(cfg, docs):
             anns.append({"id": len(anns) + 1, "image_id": img_id, "category_id": cats[s["label"]],
                          "bbox": [float(v) for v in mu.toBbox(rle)], "area": float(mu.area(rle)), "iscrowd": 0,
                          "segmentation": {"size": rle["size"], "counts": rle["counts"].decode("ascii")},
-                         "attributes": {"segment_id": s["id"], "score": s["score"], "center": s["center"]}})
+                         "attributes": {**s.get("attributes", {}), "segment_id": s["id"], "score": s["score"], "center": s["center"]}})
     return {"images": images, "annotations": anns,
             "categories": [{"id": i, "name": n} for n, i in cats.items()]}

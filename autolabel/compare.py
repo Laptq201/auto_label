@@ -5,7 +5,7 @@ d_found / d_lost count GT objects gained or lost against the configured task.
 """
 import copy
 
-from .modules import REGISTRY
+from .modules import REGISTRY, masks_only
 from .post import postprocess_image
 from .score import evaluate
 
@@ -13,10 +13,11 @@ ORDER = ["exclude", "dedup", "shape", "exclusive"]      # where a switched-on fi
 
 
 def variants(cfg):
+    cfg = masks_only(cfg)
     yield "current", cfg
     on = cfg["modules"]["filter"]
     for name, m in REGISTRY.items():
-        if not m.configured(cfg) or cfg["modules"][m.stage] == [name] and m.stage == "find":
+        if not m.changes_masks or not m.configured(cfg) or cfg["modules"][m.stage] == [name] and m.stage == "find":
             continue
         if m.stage != "filter":
             c = copy.deepcopy(cfg)

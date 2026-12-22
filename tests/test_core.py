@@ -8,7 +8,7 @@ import pytest
 from PIL import Image
 from pycocotools import mask as mu
 
-from autolabel import modules, score
+from autolabel import modules, naming, score
 from autolabel.common import full_rle, make_segment, rle_decode, rle_encode, to_json
 from autolabel.export_coco import to_coco
 from autolabel.post import postprocess_image
@@ -339,7 +339,7 @@ def test_whole_pipeline_dry_run(tmp_path):
                                   "bbox": [54, 54, 42, 42], "area": 1764, "iscrowd": 0})
     (d / "gt.json").write_text(json.dumps(gt))
     withv = tmp_path / "verify.yaml"
-    withv.write_text(open("tasks/retail_shelf.yaml").read().replace("understand: []", "understand: [verify]"))
+    withv.write_text(open("tasks/retail_shelf.yaml").read().replace("understand: []", "understand: [verify, naming]"))
     base = [withv, "--images", d]
     r = cli("check", *base)
     assert r.returncode == 0 and "dev=1 test=1" in r.stdout and "box only" in r.stdout, r.stderr
@@ -356,3 +356,58 @@ def test_whole_pipeline_dry_run(tmp_path):
     assert r.returncode == 0 and "accept" in json.load(open(tmp_path / "o" / "tune.json"))["verify"], r.stderr
     r = cli("tune", "tasks/retail_shelf.yaml", *base[1:], "--out", tmp_path / "o")
     assert r.returncode == 0 and "product" in json.load(open(tmp_path / "o" / "tune.json"))["prompts"], r.stderr
+
+
+TYPES = ["beverage", "food", "oral_care", "body_care", "medicine_health", "feminine_hygiene", "air_freshener", "household_other"]
+
+
+def test_naming_prompts_are_the_measured_ones():
+    old = json.load(open("experiments/naming/prompts.json"))
+    n = {"subject": "retail product", "types": TYPES}
+    assert naming.prompt_text({**n, "prompt": "short"}) == old["p1"]
+    assert naming.prompt_text({**n, "prompt": "read_first"}) == old["p2"]
+
+
+def test_naming_cleans_and_merges_answers():
+    c = lambda t: naming.clean(t, TYPES)
+    assert c('```json\n{"brand": "Crest", "name": "null", "type": "oral_care"}\n```') == {"brand": "Crest", "name": None, "type": "oral_care"}
+    assert c('{"brand": "Norvita", "name": 3, "type": "zebra"}') == {"brand": None, "name": None, "type": None} == c("no json")
+    r = lambda b, n=None: {"brand": b, "name": n, "type": "food"}
+    assert naming.merge([r("Coca-Cola"), r("COCA COLA", "Zero")]) == ({"brand": "Coca-Cola", "name": "Zero", "type": "food"}, False)
+    assert naming.merge([r(None, "x"), r("Dove", "Bar")]) == ({"brand": "Dove", "name": "Bar", "type": "food"}, False)
+    assert naming.merge([r("Dove", "a"), r("Axe", "b")]) == ({"brand": None, "name": None, "type": "food"}, True)
+    assert naming.merge([r(None)])[1] is True
+
+
+def test_naming_reads_look_alikes_once_and_can_be_regrouped_on_cpu(tmp_path, monkeypatch):
+    img = np.zeros((H, W, 3), np.uint8)
+    img[:, :40] = (250, 5, 5)
+    img[:, 40:] = (5, 250, 5)
+    Image.fromarray(img).save(tmp_path / "x.png")
+    segs = [rect(2, 2, 14, 20), rect(20, 2, 34, 20), rect(4, 30, 15, 50), rect(50, 2, 64, 20)]
+    save_raw(tmp_path, "a", segs, "x.png")
+    seen = []
+
+    class Reader:
+        def __init__(self, repo): pass
+
+        def __call__(self, crops, text, side):
+            seen.extend(crops)
+            return ['{"brand": "%s", "type": "food"}' % ("Red" if c.reshape(-1, 3).mean(0)[0] > 100 else "Green") for c in crops]
+    monkeypatch.setattr(naming, "StubReader", Reader)
+    cfg = task(modules={"understand": ["naming"]}, naming={"types": TYPES, "reads_per_group": 1})
+    m, quiet = modules.REGISTRY["naming"], lambda r: None
+    with pytest.raises(modules.NotComputed):
+        postprocess_image(cfg, tmp_path, "x.png")
+    res = m.predict(cfg, [str(tmp_path / "x.png")], str(tmp_path), stub=True, log=quiet)
+    assert (res["segments"], res["groups"], res["read"], len(seen)) == (4, 2, 2, 2)
+    d = postprocess_image(cfg, tmp_path, "x.png")
+    assert sorted(s["attributes"]["brand"] for s in d["segments"]) == ["Green", "Red", "Red", "Red"]
+    assert [r["count"] for r in naming.table({"x.png": d})] == [3, 1]
+    assert to_coco(cfg, {"x.png": d})["annotations"][0]["attributes"]["brand"] == "Red"
+    every = task(modules=cfg["modules"], naming={"types": TYPES, "same_item": 1.01})
+    with pytest.raises(modules.NotComputed):
+        postprocess_image(every, tmp_path, "x.png")
+    assert m.predict(every, [str(tmp_path / "x.png")], str(tmp_path), stub=True, log=quiet)["read"] == 2
+    assert postprocess_image(every, tmp_path, "x.png")["segments"][3]["attributes"]["group"] == 4
+    assert postprocess_image(modules.masks_only(every), tmp_path, "x.png")["n_segments"] == 4

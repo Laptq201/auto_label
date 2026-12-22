@@ -11,6 +11,7 @@ Contract, the same for every module:
   problems(cfg) -> [str]       extra config checks, only when the module is on
 To add one: subclass Module, set name and stage, decorate with @register.
 """
+import copy
 import os
 
 import cv2
@@ -28,6 +29,7 @@ class NotComputed(FileNotFoundError):
 
 class Module:
     name = stage = None
+    changes_masks = True        # False: only adds attributes, so mask scoring can skip it
 
     def configured(self, cfg):
         """True when the task holds the settings this module needs."""
@@ -62,6 +64,13 @@ def register(cls):
 
 def enabled(cfg):
     return [REGISTRY[n] for st in STAGES for n in cfg["modules"][st]]
+
+
+def masks_only(cfg):
+    """The same task without modules that only add attributes: what mask scoring needs."""
+    c = copy.deepcopy(cfg)
+    c["modules"] = {st: [n for n in names if REGISTRY[n].changes_masks] for st, names in cfg["modules"].items()}
+    return c
 
 
 def run_until(cfg, out, image_name, stop=None):
@@ -204,4 +213,4 @@ class Exclusive(Module):
         return segs
 
 
-from . import pf_rpn, verify  # noqa: E402,F401  (registers the modules)
+from . import naming, pf_rpn, verify  # noqa: E402,F401  (registers the modules)

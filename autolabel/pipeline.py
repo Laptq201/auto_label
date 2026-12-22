@@ -17,7 +17,7 @@ import sys
 import time
 
 from .score import evaluate, load_gt
-from .modules import NotComputed, enabled
+from .modules import NotComputed, enabled, masks_only
 from .task import TaskError, all_prompts, idle_settings, load_task
 
 
@@ -89,6 +89,7 @@ def cmd_label(cfg, images, out, gt):
 
     import cv2
 
+    from . import naming
     from .export_coco import to_coco
     from .post import postprocess, review_order
     from .render import draw
@@ -99,16 +100,21 @@ def cmd_label(cfg, images, out, gt):
                     draw(cv2.imread(p), docs[name]))
     coco = to_coco(cfg, docs)
     write_json(os.path.join(out, "coco.json"), coco)
-    review = review_order(docs)
-    with open(os.path.join(out, "review.csv"), "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(review[0]))
-        w.writeheader()
-        w.writerows(review)
+    named = naming.table(docs)
+    for fname, rows in (("review.csv", review_order(docs)), ("names.csv", named)):
+        if rows:
+            with open(os.path.join(out, fname), "w", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=list(rows[0]))
+                w.writeheader()
+                w.writerows(rows)
     res = {"images": len(docs), "segments": sum(d["n_segments"] for d in docs.values()),
            "removed": {m.name: sum(d["removed"].get(m.name, 0) for d in docs.values())
                        for m in enabled(cfg) if m.stage != "find"}}
     labels = [s["label"] for d in docs.values() for s in d["segments"]]
     res["labels"] = {n: labels.count(n) for n in sorted(set(labels))}
+    if named:
+        res["naming"] = {"groups": len(named), "groups_to_review": sum(r["review"] for r in named),
+                         "segments_with_brand": sum(r["count"] for r in named if r["brand"])}
     if gt:
         dev, test = splits(gt)
         res["scores"] = {k: evaluate(cfg, docs, gt, v) for k, v in (("dev", dev), ("test", test)) if v}
@@ -118,6 +124,7 @@ def cmd_label(cfg, images, out, gt):
 def cmd_tune(cfg, images, out, gt):
     """Pick each prompt's threshold by F1 on the dev split, then report dev and test."""
     from .post import postprocess_image
+    cfg = masks_only(cfg)
     dev, test = splits(gt)
     if not dev:
         raise TaskError('tune needs GT images with "split": "dev"')
