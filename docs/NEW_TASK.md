@@ -28,6 +28,17 @@ Không dùng cho keypoint, OCR, depth. Phải kiểm tra kỹ với lỗi bề m
    `pipeline tune ...` gợi ý ngưỡng từ ảnh dev; sửa YAML; `pipeline label ...` xuất và chấm lại.
 6. **Đọc `summary.json`**, mục `next_actions`. Chỉ tin số của `test`.
 
+## Chạy bằng Colab Enterprise (chỉ dùng lệnh, không cần Drive)
+Đăng nhập một lần bằng `gcloud auth login`, đặt project/bucket trong `~/.config/auto_label/gcp.env`, rồi:
+```bash
+colab/enterprise.sh setup                                  # một lần
+colab/enterprise.sh run <tên> <src.tar.gz> <script> 2h     # tự tìm T4, hết thì L4; script ghi kết quả vào $OUT
+colab/enterprise.sh status                                 # dòng MACHINE = máy đang tính tiền
+colab/enterprise.sh get <tên> runs/<tên>
+```
+Đo 2026-12-22: T4 hết ở mọi khu vực đã thử, L4 có ở asia-southeast1; việc xong thì máy tự xoá. Mỗi project chỉ có quota 1 GPU.
+Pipeline đầy đủ chưa chạy ở đây: cần chép trọng số SAM3 vào bucket và sửa `session.sh` để đọc từ đó.
+
 ## Module
 Mỗi task bật tắt module trong mục `modules`. Module tắt thì không chạy và không tốn GPU.
 
