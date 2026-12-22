@@ -1,0 +1,1202 @@
+[
+{
+"crop": "000.png",
+"image": "test_1270.jpg",
+"segment": 43,
+"bbox": [
+1101,
+704,
+1229,
+838
+],
+"short": 128
+},
+{
+"crop": "001.png",
+"image": "test_128.jpg",
+"segment": 14,
+"bbox": [
+1303,
+52,
+1375,
+300
+],
+"short": 72
+},
+{
+"crop": "002.png",
+"image": "test_128.jpg",
+"segment": 87,
+"bbox": [
+1709,
+473,
+1819,
+693
+],
+"short": 110
+},
+{
+"crop": "003.png",
+"image": "test_1296.jpg",
+"segment": 57,
+"bbox": [
+6,
+669,
+57,
+882
+],
+"short": 51
+},
+{
+"crop": "004.png",
+"image": "test_1296.jpg",
+"segment": 108,
+"bbox": [
+1352,
+1309,
+1380,
+1493
+],
+"short": 28
+},
+{
+"crop": "005.png",
+"image": "test_1296.jpg",
+"segment": 82,
+"bbox": [
+1414,
+960,
+1476,
+1142
+],
+"short": 62
+},
+{
+"crop": "006.png",
+"image": "test_131.jpg",
+"segment": 89,
+"bbox": [
+1232,
+905,
+1291,
+1056
+],
+"short": 59
+},
+{
+"crop": "007.png",
+"image": "test_131.jpg",
+"segment": 111,
+"bbox": [
+1443,
+1117,
+1482,
+1253
+],
+"short": 39
+},
+{
+"crop": "008.png",
+"image": "test_131.jpg",
+"segment": 175,
+"bbox": [
+1289,
+1443,
+1347,
+1545
+],
+"short": 58
+},
+{
+"crop": "009.png",
+"image": "test_1330.jpg",
+"segment": 5,
+"bbox": [
+270,
+174,
+336,
+416
+],
+"short": 66
+},
+{
+"crop": "010.png",
+"image": "test_1330.jpg",
+"segment": 19,
+"bbox": [
+1491,
+261,
+1536,
+480
+],
+"short": 45
+},
+{
+"crop": "011.png",
+"image": "test_1339.jpg",
+"segment": 128,
+"bbox": [
+432,
+968,
+507,
+1092
+],
+"short": 75
+},
+{
+"crop": "012.png",
+"image": "test_1339.jpg",
+"segment": 3,
+"bbox": [
+357,
+0,
+501,
+237
+],
+"short": 144
+},
+{
+"crop": "013.png",
+"image": "test_1339.jpg",
+"segment": 98,
+"bbox": [
+1173,
+843,
+1219,
+933
+],
+"short": 46
+},
+{
+"crop": "014.png",
+"image": "test_1348.jpg",
+"segment": 65,
+"bbox": [
+1011,
+1219,
+1136,
+1424
+],
+"short": 125
+},
+{
+"crop": "015.png",
+"image": "test_1348.jpg",
+"segment": 74,
+"bbox": [
+274,
+1443,
+405,
+1643
+],
+"short": 131
+},
+{
+"crop": "016.png",
+"image": "test_1348.jpg",
+"segment": 54,
+"bbox": [
+848,
+973,
+980,
+1187
+],
+"short": 132
+},
+{
+"crop": "017.png",
+"image": "test_1348.jpg",
+"segment": 70,
+"bbox": [
+1155,
+1265,
+1304,
+1480
+],
+"short": 149
+},
+{
+"crop": "018.png",
+"image": "test_1350.jpg",
+"segment": 122,
+"bbox": [
+565,
+1509,
+669,
+1709
+],
+"short": 104
+},
+{
+"crop": "019.png",
+"image": "test_1350.jpg",
+"segment": 113,
+"bbox": [
+26,
+1414,
+163,
+1525
+],
+"short": 111
+},
+{
+"crop": "020.png",
+"image": "test_1630.jpg",
+"segment": 19,
+"bbox": [
+1448,
+235,
+1507,
+354
+],
+"short": 59
+},
+{
+"crop": "021.png",
+"image": "test_1630.jpg",
+"segment": 164,
+"bbox": [
+959,
+1663,
+1032,
+1798
+],
+"short": 73
+},
+{
+"crop": "022.png",
+"image": "test_164.jpg",
+"segment": 97,
+"bbox": [
+307,
+930,
+392,
+981
+],
+"short": 51
+},
+{
+"crop": "023.png",
+"image": "test_164.jpg",
+"segment": 166,
+"bbox": [
+846,
+1446,
+929,
+1512
+],
+"short": 66
+},
+{
+"crop": "024.png",
+"image": "test_164.jpg",
+"segment": 117,
+"bbox": [
+317,
+1152,
+389,
+1206
+],
+"short": 54
+},
+{
+"crop": "025.png",
+"image": "test_164.jpg",
+"segment": 48,
+"bbox": [
+461,
+548,
+509,
+651
+],
+"short": 48
+},
+{
+"crop": "026.png",
+"image": "test_1658.jpg",
+"segment": 87,
+"bbox": [
+646,
+1120,
+696,
+1250
+],
+"short": 50
+},
+{
+"crop": "027.png",
+"image": "test_1658.jpg",
+"segment": 60,
+"bbox": [
+1435,
+998,
+1536,
+1131
+],
+"short": 101
+},
+{
+"crop": "028.png",
+"image": "test_1676.jpg",
+"segment": 170,
+"bbox": [
+185,
+1571,
+285,
+1661
+],
+"short": 90
+},
+{
+"crop": "029.png",
+"image": "test_1676.jpg",
+"segment": 169,
+"bbox": [
+912,
+1567,
+992,
+1646
+],
+"short": 79
+},
+{
+"crop": "030.png",
+"image": "test_1676.jpg",
+"segment": 146,
+"bbox": [
+1224,
+1459,
+1301,
+1535
+],
+"short": 76
+},
+{
+"crop": "031.png",
+"image": "test_1693.jpg",
+"segment": 17,
+"bbox": [
+1109,
+144,
+1157,
+351
+],
+"short": 48
+},
+{
+"crop": "032.png",
+"image": "test_1693.jpg",
+"segment": 169,
+"bbox": [
+587,
+1681,
+679,
+1785
+],
+"short": 92
+},
+{
+"crop": "033.png",
+"image": "test_170.jpg",
+"segment": 111,
+"bbox": [
+1059,
+895,
+1112,
+1080
+],
+"short": 53
+},
+{
+"crop": "034.png",
+"image": "test_170.jpg",
+"segment": 15,
+"bbox": [
+1712,
+0,
+1851,
+184
+],
+"short": 139
+},
+{
+"crop": "035.png",
+"image": "test_170.jpg",
+"segment": 78,
+"bbox": [
+1468,
+675,
+1547,
+886
+],
+"short": 79
+},
+{
+"crop": "036.png",
+"image": "test_170.jpg",
+"segment": 4,
+"bbox": [
+451,
+0,
+536,
+244
+],
+"short": 85
+},
+{
+"crop": "037.png",
+"image": "test_1700.jpg",
+"segment": 35,
+"bbox": [
+392,
+583,
+459,
+715
+],
+"short": 67
+},
+{
+"crop": "038.png",
+"image": "test_1700.jpg",
+"segment": 27,
+"bbox": [
+1251,
+555,
+1351,
+712
+],
+"short": 100
+},
+{
+"crop": "039.png",
+"image": "test_1715.jpg",
+"segment": 84,
+"bbox": [
+235,
+1048,
+301,
+1117
+],
+"short": 66
+},
+{
+"crop": "040.png",
+"image": "test_1715.jpg",
+"segment": 134,
+"bbox": [
+427,
+1691,
+493,
+1853
+],
+"short": 66
+},
+{
+"crop": "041.png",
+"image": "test_1715.jpg",
+"segment": 29,
+"bbox": [
+366,
+491,
+462,
+555
+],
+"short": 64
+},
+{
+"crop": "042.png",
+"image": "test_1718.jpg",
+"segment": 6,
+"bbox": [
+270,
+206,
+340,
+467
+],
+"short": 70
+},
+{
+"crop": "043.png",
+"image": "test_1718.jpg",
+"segment": 77,
+"bbox": [
+334,
+1181,
+393,
+1397
+],
+"short": 59
+},
+{
+"crop": "044.png",
+"image": "test_1718.jpg",
+"segment": 42,
+"bbox": [
+878,
+853,
+952,
+1062
+],
+"short": 74
+},
+{
+"crop": "045.png",
+"image": "test_1994.jpg",
+"segment": 132,
+"bbox": [
+67,
+1466,
+184,
+1509
+],
+"short": 43
+},
+{
+"crop": "046.png",
+"image": "test_1994.jpg",
+"segment": 146,
+"bbox": [
+992,
+1579,
+1059,
+1720
+],
+"short": 67
+},
+{
+"crop": "047.png",
+"image": "test_1994.jpg",
+"segment": 59,
+"bbox": [
+915,
+900,
+1086,
+939
+],
+"short": 39
+},
+{
+"crop": "048.png",
+"image": "test_1998.jpg",
+"segment": 73,
+"bbox": [
+496,
+858,
+565,
+1059
+],
+"short": 69
+},
+{
+"crop": "049.png",
+"image": "test_1998.jpg",
+"segment": 20,
+"bbox": [
+1176,
+88,
+1253,
+291
+],
+"short": 77
+},
+{
+"crop": "050.png",
+"image": "test_1998.jpg",
+"segment": 104,
+"bbox": [
+1344,
+1110,
+1424,
+1302
+],
+"short": 80
+},
+{
+"crop": "051.png",
+"image": "test_1998.jpg",
+"segment": 95,
+"bbox": [
+107,
+1103,
+176,
+1288
+],
+"short": 69
+},
+{
+"crop": "052.png",
+"image": "test_2001.jpg",
+"segment": 39,
+"bbox": [
+880,
+594,
+1080,
+645
+],
+"short": 51
+},
+{
+"crop": "053.png",
+"image": "test_2001.jpg",
+"segment": 130,
+"bbox": [
+558,
+1563,
+715,
+1606
+],
+"short": 43
+},
+{
+"crop": "054.png",
+"image": "test_2013.jpg",
+"segment": 130,
+"bbox": [
+1069,
+1273,
+1147,
+1419
+],
+"short": 78
+},
+{
+"crop": "055.png",
+"image": "test_2013.jpg",
+"segment": 62,
+"bbox": [
+547,
+573,
+605,
+722
+],
+"short": 58
+},
+{
+"crop": "056.png",
+"image": "test_2013.jpg",
+"segment": 162,
+"bbox": [
+330,
+1629,
+453,
+1796
+],
+"short": 123
+},
+{
+"crop": "057.png",
+"image": "test_2015.jpg",
+"segment": 26,
+"bbox": [
+328,
+600,
+483,
+633
+],
+"short": 33
+},
+{
+"crop": "058.png",
+"image": "test_2015.jpg",
+"segment": 35,
+"bbox": [
+745,
+808,
+950,
+955
+],
+"short": 147
+},
+{
+"crop": "059.png",
+"image": "test_2032.jpg",
+"segment": 4,
+"bbox": [
+279,
+417,
+325,
+558
+],
+"short": 46
+},
+{
+"crop": "060.png",
+"image": "test_2032.jpg",
+"segment": 137,
+"bbox": [
+107,
+1336,
+195,
+1365
+],
+"short": 29
+},
+{
+"crop": "061.png",
+"image": "test_2034.jpg",
+"segment": 145,
+"bbox": [
+779,
+1709,
+834,
+1837
+],
+"short": 55
+},
+{
+"crop": "062.png",
+"image": "test_2034.jpg",
+"segment": 58,
+"bbox": [
+496,
+638,
+566,
+784
+],
+"short": 70
+},
+{
+"crop": "063.png",
+"image": "test_2035.jpg",
+"segment": 38,
+"bbox": [
+0,
+581,
+45,
+715
+],
+"short": 45
+},
+{
+"crop": "064.png",
+"image": "test_2035.jpg",
+"segment": 7,
+"bbox": [
+184,
+369,
+234,
+526
+],
+"short": 50
+},
+{
+"crop": "065.png",
+"image": "test_2035.jpg",
+"segment": 67,
+"bbox": [
+502,
+763,
+547,
+861
+],
+"short": 45
+},
+{
+"crop": "066.png",
+"image": "test_2055.jpg",
+"segment": 90,
+"bbox": [
+1363,
+634,
+1408,
+731
+],
+"short": 45
+},
+{
+"crop": "067.png",
+"image": "test_2055.jpg",
+"segment": 13,
+"bbox": [
+35,
+272,
+85,
+402
+],
+"short": 50
+},
+{
+"crop": "068.png",
+"image": "test_2055.jpg",
+"segment": 166,
+"bbox": [
+912,
+1050,
+955,
+1164
+],
+"short": 43
+},
+{
+"crop": "069.png",
+"image": "test_2055.jpg",
+"segment": 26,
+"bbox": [
+861,
+307,
+907,
+412
+],
+"short": 46
+},
+{
+"crop": "070.png",
+"image": "test_2055.jpg",
+"segment": 182,
+"bbox": [
+53,
+1115,
+104,
+1267
+],
+"short": 51
+},
+{
+"crop": "071.png",
+"image": "test_2080.jpg",
+"segment": 166,
+"bbox": [
+8,
+1728,
+95,
+1922
+],
+"short": 87
+},
+{
+"crop": "072.png",
+"image": "test_2080.jpg",
+"segment": 31,
+"bbox": [
+208,
+240,
+373,
+397
+],
+"short": 157
+},
+{
+"crop": "073.png",
+"image": "test_2080.jpg",
+"segment": 97,
+"bbox": [
+8,
+1002,
+105,
+1141
+],
+"short": 97
+},
+{
+"crop": "074.png",
+"image": "test_887.jpg",
+"segment": 102,
+"bbox": [
+483,
+1080,
+552,
+1259
+],
+"short": 69
+},
+{
+"crop": "075.png",
+"image": "test_89.jpg",
+"segment": 108,
+"bbox": [
+907,
+1355,
+947,
+1450
+],
+"short": 40
+},
+{
+"crop": "076.png",
+"image": "test_89.jpg",
+"segment": 101,
+"bbox": [
+1282,
+1287,
+1325,
+1360
+],
+"short": 43
+},
+{
+"crop": "077.png",
+"image": "test_89.jpg",
+"segment": 17,
+"bbox": [
+960,
+371,
+1005,
+482
+],
+"short": 45
+},
+{
+"crop": "078.png",
+"image": "test_89.jpg",
+"segment": 41,
+"bbox": [
+843,
+608,
+885,
+656
+],
+"short": 42
+},
+{
+"crop": "079.png",
+"image": "test_901.jpg",
+"segment": 5,
+"bbox": [
+242,
+249,
+296,
+470
+],
+"short": 54
+},
+{
+"crop": "080.png",
+"image": "test_901.jpg",
+"segment": 53,
+"bbox": [
+825,
+806,
+915,
+971
+],
+"short": 90
+},
+{
+"crop": "081.png",
+"image": "test_902.jpg",
+"segment": 9,
+"bbox": [
+528,
+45,
+625,
+241
+],
+"short": 97
+},
+{
+"crop": "082.png",
+"image": "test_902.jpg",
+"segment": 139,
+"bbox": [
+1412,
+1621,
+1536,
+1841
+],
+"short": 124
+},
+{
+"crop": "083.png",
+"image": "test_911.jpg",
+"segment": 112,
+"bbox": [
+786,
+742,
+875,
+848
+],
+"short": 89
+},
+{
+"crop": "084.png",
+"image": "test_913.jpg",
+"segment": 61,
+"bbox": [
+742,
+898,
+826,
+1081
+],
+"short": 84
+},
+{
+"crop": "085.png",
+"image": "test_913.jpg",
+"segment": 175,
+"bbox": [
+128,
+1662,
+192,
+1869
+],
+"short": 64
+},
+{
+"crop": "086.png",
+"image": "test_913.jpg",
+"segment": 28,
+"bbox": [
+867,
+438,
+936,
+579
+],
+"short": 69
+},
+{
+"crop": "087.png",
+"image": "test_917.jpg",
+"segment": 27,
+"bbox": [
+765,
+235,
+864,
+299
+],
+"short": 64
+},
+{
+"crop": "088.png",
+"image": "test_917.jpg",
+"segment": 43,
+"bbox": [
+5,
+456,
+88,
+579
+],
+"short": 83
+},
+{
+"crop": "089.png",
+"image": "test_917.jpg",
+"segment": 29,
+"bbox": [
+984,
+250,
+1088,
+299
+],
+"short": 49
+},
+{
+"crop": "090.png",
+"image": "test_917.jpg",
+"segment": 59,
+"bbox": [
+1223,
+624,
+1312,
+701
+],
+"short": 77
+},
+{
+"crop": "091.png",
+"image": "test_920.jpg",
+"segment": 94,
+"bbox": [
+1011,
+976,
+1087,
+1105
+],
+"short": 76
+},
+{
+"crop": "092.png",
+"image": "test_920.jpg",
+"segment": 137,
+"bbox": [
+709,
+1365,
+763,
+1525
+],
+"short": 54
+},
+{
+"crop": "093.png",
+"image": "test_920.jpg",
+"segment": 38,
+"bbox": [
+627,
+554,
+677,
+680
+],
+"short": 50
+},
+{
+"crop": "094.png",
+"image": "test_931.jpg",
+"segment": 57,
+"bbox": [
+101,
+875,
+166,
+1024
+],
+"short": 65
+},
+{
+"crop": "095.png",
+"image": "test_931.jpg",
+"segment": 42,
+"bbox": [
+1412,
+839,
+1485,
+1020
+],
+"short": 73
+},
+{
+"crop": "096.png",
+"image": "test_931.jpg",
+"segment": 22,
+"bbox": [
+235,
+325,
+286,
+513
+],
+"short": 51
+},
+{
+"crop": "097.png",
+"image": "test_931.jpg",
+"segment": 110,
+"bbox": [
+1040,
+1653,
+1115,
+1821
+],
+"short": 75
+},
+{
+"crop": "098.png",
+"image": "test_958.jpg",
+"segment": 3,
+"bbox": [
+1413,
+154,
+1491,
+243
+],
+"short": 78
+},
+{
+"crop": "099.png",
+"image": "test_958.jpg",
+"segment": 139,
+"bbox": [
+1371,
+1459,
+1536,
+1562
+],
+"short": 103
+}
+]

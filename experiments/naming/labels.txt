@@ -1,0 +1,102 @@
+# Blind labels, written from the crops before any model ran. id|brand aliases|words of the product name (any one)|accepted types
+# brand: "-" = no brand is readable (a model should say null), "?" = labeller unsure, not scored. Empty name = not scored.
+0|crest|hd|oral_care
+1|beline|foot balm|body_care,medicine_health
+2|compeed|corns,hühneraugen,huhneraugen,corn|medicine_health,body_care
+3|?||oral_care
+4|corona||oral_care
+5|duoren||oral_care
+6|bai|coco|beverage
+7|-||beverage
+8|?||beverage
+9|?||body_care
+10|pantene||body_care
+11|sprite||beverage
+12|coca cola,coca-cola,coke||beverage
+13|coca cola,coca-cola,coke||beverage
+14|?||beverage
+15|?||beverage
+16|borden||beverage
+17|?||beverage
+18|倍舒特,beishute|超长,超吸收,420|feminine_hygiene
+19|高洁丝,kotex||feminine_hygiene
+20|?|pain,fever|medicine_health
+21|gentlelax,kroger|gentlelax|medicine_health
+22|benadryl|allergy,one a day,oneaday|medicine_health
+23|asda|dual action,lozenge,blackcurrant|medicine_health
+24|lemsip|cold,flu|medicine_health
+25|calpol|infant|medicine_health
+26|?||beverage
+27|diet rite|pure zero,cola,diet ri|beverage
+28|pepsi||beverage
+29|mtn dew,mountain dew||beverage
+30|dr pepper,dr. pepper||beverage
+31|-||beverage
+32|mtn dew,mountain dew||beverage
+33|coca cola,coca-cola,coke|diet|beverage
+34|cheerwine||beverage
+35|sunkist||beverage
+36|sun drop,sundrop||beverage
+37|air wick,airwick,life scents|life scents|air_freshener
+38|air wick,airwick||air_freshener
+39|strepsils||medicine_health
+40|buttercup|cough|medicine_health
+41|clarityn|allergy,hayfever|medicine_health
+42|crest||oral_care
+43|crest|黑茶,black tea|oral_care
+44|darlie,黑人||oral_care
+45|euthymol|toothpaste|oral_care
+46|corsodyl||oral_care,medicine_health
+47|sensodyne||oral_care
+48|equate|exfoliating,himalayan,body wash|body_care
+49|-||body_care
+50|dove|relaxing,body wash|body_care
+51|caress||body_care
+52|crest,佳洁士|炫白,柠檬,茶爽,white|oral_care
+53|crest,佳洁士|多效|oral_care
+54|taster's choice,tasters choice,nescafe,nescafé|taster|beverage,food
+55|starbucks|doubleshot|beverage
+56|great value|original|food,beverage
+57|colgate|white|oral_care
+58|colgate||oral_care
+59|infacare||body_care
+60|?||
+61|-||body_care
+62|axe||body_care
+63|mucinex||medicine_health
+64|kroger,tussin|tussin|medicine_health
+65|?||medicine_health
+66|?||beverage
+67|arizona||beverage
+68|red bull,redbull||beverage
+69|monster,java|java|beverage
+70|propel||beverage
+71|great value|original,creamer|food,beverage
+72|van houtte,keurig||beverage,food
+73|gevalia|mocha|beverage,food
+74|cerave|itch,cleans,cream,lotion|body_care
+75|?||beverage,food
+76|?||beverage,food
+77|?||
+78|-||
+79|old spice|deodorant,body spray,antiperspirant|body_care
+80|?||body_care
+81|tums||medicine_health
+82|fleet|enema|medicine_health
+83|brisk,lipton|iced tea,lemon|beverage
+84|febreze|car|air_freshener
+85|-||air_freshener,household_other
+86|air wick,airwick|pure|air_freshener
+87|笑爽,xiaoshuang||feminine_hygiene
+88|?||feminine_hygiene
+89|笑爽,xiaoshuang||feminine_hygiene
+90|abc||feminine_hygiene
+91|durex|love|medicine_health,household_other,body_care
+92|klosterfrau|arnika|medicine_health,body_care
+93|ritex|gleitgel,bio|medicine_health,household_other,body_care
+94|degree||body_care
+95|axe|dark temptation|body_care
+96|degree||body_care
+97|right guard||body_care
+98|高洁丝,kotex||feminine_hygiene
+99|高洁丝,kotex|240,日用|feminine_hygiene
