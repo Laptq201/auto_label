@@ -312,7 +312,9 @@ def test_whole_pipeline_dry_run(tmp_path):
         gt["annotations"].append({"id": i + 1, "image_id": i + 1, "category_id": 1,
                                   "bbox": [54, 54, 42, 42], "area": 1764, "iscrowd": 0})
     (d / "gt.json").write_text(json.dumps(gt))
-    base = ["tasks/retail_shelf.yaml", "--images", d]
+    withv = tmp_path / "verify.yaml"
+    withv.write_text(open("tasks/retail_shelf.yaml").read().replace("understand: []", "understand: [verify]"))
+    base = [withv, "--images", d]
     r = cli("check", *base)
     assert r.returncode == 0 and "dev=1 test=1" in r.stdout and "box only" in r.stdout, r.stderr
     r = cli("all", *base, "--out", tmp_path / "o", "--stub")
@@ -326,7 +328,5 @@ def test_whole_pipeline_dry_run(tmp_path):
     assert r.returncode == 0 and "split: test" in r.stdout and "- shape" in r.stdout, r.stderr
     r = cli("tune", *base, "--out", tmp_path / "o")
     assert r.returncode == 0 and "accept" in json.load(open(tmp_path / "o" / "tune.json"))["verify"], r.stderr
-    plain = tmp_path / "plain.yaml"
-    plain.write_text(open(base[0]).read().replace("understand: [verify]", "understand: []"))
-    r = cli("tune", plain, *base[1:], "--out", tmp_path / "o")
+    r = cli("tune", "tasks/retail_shelf.yaml", *base[1:], "--out", tmp_path / "o")
     assert r.returncode == 0 and "product" in json.load(open(tmp_path / "o" / "tune.json"))["prompts"], r.stderr

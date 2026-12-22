@@ -9,7 +9,7 @@ classes:                      # one entry per output label
 modules:                      # switch steps on or off. Run in this order, left to right
   find: [sam3]                # where candidates come from
   filter: [dedup, shape]      # also available: exclude, exclusive
-  understand: []              # labels / attributes per segment. None available yet
+  understand: []              # labels / attributes per segment. Available: verify (needs verify.labels)
 
 exclude:                      # used by the 'exclude' module: things the class prompts catch by mistake
   prompts: {}                 # e.g. {"price tag": 0.4}
