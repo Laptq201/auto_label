@@ -16,7 +16,13 @@ def variants(cfg):
     yield "current", cfg
     on = cfg["modules"]["filter"]
     for name, m in REGISTRY.items():
-        if m.stage != "filter" or not m.configured(cfg):
+        if m.stage == "find" or not m.configured(cfg):
+            continue
+        if m.stage == "understand":
+            c = copy.deepcopy(cfg)
+            on_now = name in c["modules"]["understand"]
+            (c["modules"]["understand"].remove if on_now else c["modules"]["understand"].append)(name)
+            yield f"{'-' if on_now else '+'} {name}", c
             continue
         c = copy.deepcopy(cfg)
         if name in on:
@@ -27,10 +33,6 @@ def variants(cfg):
             pos = sum(rank.get(n, len(ORDER)) < rank.get(name, len(ORDER)) for n in on)
             c["modules"]["filter"].insert(pos, name)
             yield f"+ {name}", c
-    for name in cfg["modules"]["understand"]:
-        c = copy.deepcopy(cfg)
-        c["modules"]["understand"].remove(name)
-        yield f"- {name}", c
     for cname, cl in cfg["classes"].items():
         for p in cl["prompts"]:
             if len(cl["prompts"]) > 1:
@@ -45,7 +47,7 @@ def compare(cfg, names, out, gt, split):
         try:
             docs = {n: postprocess_image(c, out, n) for n in names if n in split}
         except FileNotFoundError:
-            rows.append({"variant": label, "skipped": "needs prompts that were not run on the GPU"})
+            rows.append({"variant": label, "skipped": "needs GPU results that were not computed"})
             continue
         res = evaluate(c, docs, gt, split, with_ap=False, with_matches=True)["classes"]
         found = {k: m.pop("matched_gt") for k, m in res.items()}

@@ -50,6 +50,14 @@ class Sam3Runner:
             return 0.0
         return round(self.torch.cuda.max_memory_allocated() / 2**30, 2)
 
+    def close(self):
+        """Free the GPU for the next model."""
+        import gc
+        self.model = None
+        gc.collect()
+        if self.dev == "cuda":
+            self.torch.cuda.empty_cache()
+
 
 class StubRunner:
     """Fake detector for CPU dry-runs: returns a jittered grid of rectangles."""
@@ -78,6 +86,9 @@ class StubRunner:
 
     def peak_vram_gb(self):
         return 0.0
+
+    def close(self):
+        pass
 
 
 def tile_grid(W, H, tile, overlap):

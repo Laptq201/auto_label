@@ -14,6 +14,8 @@ DEFAULTS = {
     "classes": None,          # {name: {definition, prompts: {text: threshold}}}
     "modules": {"find": ["sam3"], "filter": ["dedup", "shape"], "understand": []},
     "exclude": {"prompts": {}, "iou": 0.5, "present_score": 0.0},
+    "verify": {"model": "Qwen/Qwen3-VL-4B-Instruct", "labels": {}, "drop": [], "styles": ["dim"], "side": 384,
+               "batch": 16, "candidate_score": 0.3, "accept": 0.5, "reject": 0.3},
     "predict": {"raw_threshold": 0.1, "mask_threshold": 0.5, "full_pass": True,
                 "tile": 0, "overlap": 0.25, "edge_margin": 3},
     "postprocess": {"dedup_ios": 0.6, "min_area": 50, "min_area_rel": 0.0, "min_thickness": 0.0,
@@ -60,6 +62,7 @@ def parse_task(raw):
     for owner, p, t in prompts:
         if not isinstance(t, (int, float)) or not lo <= t <= 1:
             errs.append(f"{owner}: threshold of prompt '{p}' must be between raw_threshold ({lo}) and 1, got {t}")
+    active = []
     for stage, names in cfg["modules"].items():
         for n in names or []:
             if n not in REGISTRY:
@@ -68,9 +71,13 @@ def parse_task(raw):
                 errs.append(f"modules.{stage}: '{n}' belongs under '{REGISTRY[n].stage}'")
             elif not REGISTRY[n].configured(cfg):
                 errs.append(f"modules.{stage}: '{n}' is on but its settings are empty")
+            else:
+                active.append(n)
         if len(set(names or [])) != len(names or []):
             errs.append(f"modules.{stage}: a module is listed twice")
         cfg["modules"][stage] = list(names or [])
+    for n in active if not errs else []:
+        errs += REGISTRY[n].problems(cfg)
     if not cfg["modules"]["find"]:
         errs.append("modules.find: needs at least one module")
     for g in cfg["postprocess"]["exclusive_classes"]:
@@ -90,7 +97,7 @@ def parse_task(raw):
 def idle_settings(cfg):
     """Modules that have settings in the task but are switched off."""
     on = {n for v in cfg["modules"].values() for n in v}
-    return [n for n, m in REGISTRY.items() if n not in on and m.stage == "filter" and m.configured(cfg)]
+    return [n for n, m in REGISTRY.items() if n not in on and m.stage != "find" and m.configured(cfg)]
 
 
 def load_task(path):

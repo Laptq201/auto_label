@@ -5,8 +5,10 @@ Contract, the same for every module:
   apply(ctx, segs) -> segs     CPU, repeatable
     find        appends candidate segments (label, score, margin, source set)
     filter      calls drop(seg, reason) on segments; never removes them from the list
-    understand  sets seg["label"] or seg["attributes"]; never removes segments
+    understand  sets seg["label"] or seg["attributes"]; may also call drop()
   predict(cfg, images, out, stub, budget_min, log) -> dict     optional, slow (GPU), cached under <out>
+    Runs in the same order as apply. A module may call run_until() to see the segments that reach it.
+  problems(cfg) -> [str]       extra config checks, only when the module is on
 To add one: subclass Module, set name and stage, decorate with @register.
 """
 import os
@@ -20,12 +22,19 @@ STAGES = ("find", "filter", "understand")
 REGISTRY = {}
 
 
+class NotComputed(FileNotFoundError):
+    """A cached GPU result is missing for the current settings."""
+
+
 class Module:
     name = stage = None
 
     def configured(self, cfg):
         """True when the task holds the settings this module needs."""
         return True
+
+    def problems(self, cfg):
+        return []
 
     def predict(self, cfg, images, out, stub=False, budget_min=None, log=print):
         return None
@@ -53,6 +62,16 @@ def register(cls):
 
 def enabled(cfg):
     return [REGISTRY[n] for st in STAGES for n in cfg["modules"][st]]
+
+
+def run_until(cfg, out, image_name, stop=None):
+    """Apply the enabled modules in order, stopping before `stop`. Returns (ctx, segments)."""
+    ctx, segs = Context(cfg, out, image_name), []
+    for m in enabled(cfg):
+        if m.name == stop:
+            break
+        segs = m.apply(ctx, segs)
+    return ctx, segs
 
 
 def drop(seg, reason):
@@ -94,17 +113,20 @@ class Sam3(Module):
 
     def predict(self, cfg, images, out, stub=False, budget_min=None, log=print):
         from .predict import predict
-        if stub:
-            from .seg import StubRunner
-            runner = StubRunner()
-        else:
+
+        def make_runner():
+            if stub:
+                from .seg import StubRunner
+                return StubRunner()
             from .seg import Sam3Runner
-            runner = Sam3Runner(os.environ.get("AL_SAM3", "facebook/sam3"))
-        return predict(cfg, images, out, runner, budget_min, log)
+            return Sam3Runner(os.environ.get("AL_SAM3", "facebook/sam3"))
+        return predict(cfg, images, out, make_runner, budget_min, log)
 
     def apply(self, ctx, segs):
+        # With verify on, weaker detections come along too (margin < 0) for the model to judge.
+        low = ctx.cfg["verify"]["candidate_score"] if "verify" in ctx.cfg["modules"]["understand"] else 1.0
         for cname, c in ctx.cfg["classes"].items():
-            for prompt, found in load_prompts(ctx, c["prompts"]).items():
+            for prompt, found in load_prompts(ctx, {p: min(t, low) for p, t in c["prompts"].items()}).items():
                 segs += [{**s, "label": cname, "margin": s["score"] - c["prompts"][prompt]} for s in found]
         return segs
 
@@ -180,3 +202,6 @@ class Exclusive(Module):
         for group in p["exclusive_classes"]:
             dedup([s for s in alive(segs) if s["label"] in group], p["dedup_ios"], self.name)
         return segs
+
+
+from . import verify  # noqa: E402,F401  (registers the module)

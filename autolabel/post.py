@@ -3,13 +3,11 @@ import json
 import os
 
 from .common import to_json
-from .modules import Context, alive, enabled, interior_point
+from .modules import alive, interior_point, run_until
 
 
 def postprocess_image(cfg, out, image_name):
-    ctx, segs = Context(cfg, out, image_name), []
-    for m in enabled(cfg):
-        segs = m.apply(ctx, segs)
+    ctx, segs = run_until(cfg, out, image_name)
     final = sorted(alive(segs), key=lambda s: (s["bbox"][1], s["bbox"][0]))
     rows = to_json(final, None)
     for i, (r, s) in enumerate(zip(rows, final), start=1):

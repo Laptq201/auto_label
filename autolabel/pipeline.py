@@ -17,7 +17,7 @@ import sys
 import time
 
 from .score import evaluate, load_gt
-from .modules import enabled
+from .modules import NotComputed, enabled
 from .task import TaskError, all_prompts, idle_settings, load_task
 
 
@@ -106,7 +106,9 @@ def cmd_label(cfg, images, out, gt):
         w.writerows(review)
     res = {"images": len(docs), "segments": sum(d["n_segments"] for d in docs.values()),
            "removed": {m.name: sum(d["removed"].get(m.name, 0) for d in docs.values())
-                       for m in enabled(cfg) if m.stage == "filter"}}
+                       for m in enabled(cfg) if m.stage != "find"}}
+    labels = [s["label"] for d in docs.values() for s in d["segments"]]
+    res["labels"] = {n: labels.count(n) for n in sorted(set(labels))}
     if gt:
         dev, test = splits(gt)
         res["scores"] = {k: evaluate(cfg, docs, gt, v) for k, v in (("dev", dev), ("test", test)) if v}
@@ -130,6 +132,19 @@ def cmd_tune(cfg, images, out, gt):
     def f1(m):
         return 2 * m["recall"] * m["precision"] / max(1e-9, m["recall"] + m["precision"])
     best = copy.deepcopy(cfg)
+    if "verify" in cfg["modules"]["understand"]:
+        # Prompt thresholds decide which masks the model was shown, so only accept / reject can move here.
+        def total(m):
+            return sum(f1(x) for x in m.values())
+        cand = []
+        for accept in (0.3, 0.5, 0.7, 0.9, 1.01):
+            for reject in (0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.7):
+                best["verify"].update(accept=accept, reject=reject)
+                cand.append((total(run(best, dev)), accept, reject))
+        _, accept, reject = max(cand)
+        best["verify"].update(accept=accept, reject=reject)
+        return {"verify": {"accept": accept, "reject": reject}, "dev": run(best, dev),
+                "test": run(best, test) if test else None}
     for cname, c in best["classes"].items():
         for prompt in list(c["prompts"]):
             scored = []
@@ -219,7 +234,7 @@ def main():
             print(json.dumps({"label": res.get("label"), "next_actions": res["next_actions"]},
                              ensure_ascii=False, indent=1))
         print(f"RUN_DONE {cfg['task']}", flush=True)
-    except TaskError as e:
+    except (TaskError, NotComputed) as e:
         sys.exit(f"ERROR: {e}")
 
 

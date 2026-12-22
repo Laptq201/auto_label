@@ -11,7 +11,20 @@ classes:
 modules:
   find: [sam3]
   filter: [dedup, shape]      # exclude đang TẮT: trên 20 ảnh lạ nó làm mất 52 sản phẩm đúng (reports/holdout1_ket_qua.md)
-  understand: []
+  understand: [verify]
+
+verify:                       # Qwen trả lời trắc nghiệm cho từng mask
+  labels:                     # nhãn của class phải có mặt; nhãn khác được gán riêng thay vì xoá
+    product: "one complete item for sale, such as a bottle, box, bag, can, tube or carton"
+    part: "only a piece of an item, such as a cap, a printed label, a logo or one side of a box"
+    hidden: "a dark gap between items, or the small visible sliver of an item that is mostly hidden behind others"
+    group: "several separate items together"
+    tray: "a display tray, open carton or basket that holds other items"
+    sign: "a price tag, shelf label, sign or poster"
+    background: "shelf, wall, floor, hook or anything that is not merchandise"
+  drop: [part, hidden, group, background]
+  styles: [dim, outline]
+  candidate_score: 0.3
 
 exclude:                      # chỉ có tác dụng khi thêm 'exclude' vào modules.filter
   prompts: {"display tray": 0.1, "price tag": 0.4}   # khay thường chỉ được 0,1-0,25 điểm

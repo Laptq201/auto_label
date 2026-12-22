@@ -5,7 +5,8 @@ from .common import full_rle
 
 
 def to_coco(cfg, docs):
-    cats = {n: i for i, n in enumerate(cfg["classes"], start=1)}
+    extra = sorted({s["label"] for d in docs.values() for s in d["segments"]} - set(cfg["classes"]))
+    cats = {n: i for i, n in enumerate([*cfg["classes"], *extra], start=1)}
     images, anns = [], []
     for img_id, d in enumerate(docs.values(), start=1):
         W, H = d["size"]

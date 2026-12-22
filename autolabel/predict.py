@@ -44,7 +44,9 @@ def is_done(path, settings):
         return False
 
 
-def predict(cfg, images, out, runner, budget_min=None, log=print):
+def predict(cfg, images, out, make_runner, budget_min=None, log=print):
+    """make_runner() is only called when something is missing, so a cached run needs no model."""
+    runner = None
     t0, done, cached, skipped = time.time(), 0, 0, []
     for path in images:
         name = os.path.basename(path)
@@ -56,6 +58,7 @@ def predict(cfg, images, out, runner, budget_min=None, log=print):
             if budget_min is not None and time.time() - t0 > budget_min * 60:
                 skipped.append(f"{prompt}/{name}")
                 continue
+            runner = runner or make_runner()
             t = time.time()
             img = Image.open(path).convert("RGB")
             segs = detect(runner, img, prompt, cfg["predict"])
@@ -63,6 +66,9 @@ def predict(cfg, images, out, runner, budget_min=None, log=print):
                            "predict": cfg["predict"], "segments": to_json(segs, prompt)})
             done += 1
             log({"image": name, "prompt": prompt, "raw": len(segs), "sec": round(time.time() - t, 1)})
-    return {"done": done, "cached": cached, "skipped_budget": skipped, "forwards": runner.forwards,
-            "sec_per_forward": round(runner.forward_s / max(1, runner.forwards), 2),
-            "model_load_s": round(runner.load_s, 1), "peak_vram_gb": runner.peak_vram_gb()}
+    res = {"done": done, "cached": cached, "skipped_budget": skipped}
+    if runner:
+        res.update(forwards=runner.forwards, sec_per_forward=round(runner.forward_s / max(1, runner.forwards), 2),
+                   model_load_s=round(runner.load_s, 1), peak_vram_gb=runner.peak_vram_gb())
+        runner.close()
+    return res

@@ -8,7 +8,9 @@ OUT=/content/drive/MyDrive/auto_label_runs/$RUN
 pip install -q -U transformers accelerate pycocotools 2>&1 | tail -3
 mkdir -p /content/models "$OUT"
 [ -f /content/models/.sam3_ok ] || { rm -rf /content/models/sam3; cp -r /content/drive/MyDrive/c2d_results/hf_weights/sam3 /content/models/sam3 && touch /content/models/.sam3_ok; }
-export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 AL_SAM3=/content/models/sam3
+[ ! -d seed ] || cp -rn seed/. "$OUT/"
+python colab/fetch_qwen.py /content/models/qwen 2>&1 | tail -3
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 AL_SAM3=/content/models/sam3 AL_QWEN=/content/models/qwen
 timeout 3h python -m autolabel.pipeline all task.yaml --images data/in --out "$OUT" --budget-min "${BUDGET_MIN:-150}" || echo "DRIVER_EXIT $?"
 tar czf /content/result.tar.gz -C "$(dirname "$OUT")" "$RUN"
 cp /content/run.log "$OUT/run.log"

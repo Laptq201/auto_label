@@ -2,6 +2,7 @@ import json
 import subprocess
 import sys
 
+import cv2
 import numpy as np
 import pytest
 from PIL import Image
@@ -14,6 +15,7 @@ from autolabel.post import postprocess_image
 from autolabel.predict import predict, raw_path, write_gz
 from autolabel.seg import StubRunner, detect, tile_grid
 from autolabel.compare import compare
+from autolabel.verify import cache_path, seg_key, view
 from autolabel.task import TaskError, all_prompts, idle_settings, load_task, parse_task
 
 W, H = 80, 60
@@ -197,6 +199,36 @@ def test_new_modules_plug_in_without_touching_the_core(tmp_path, monkeypatch):
     assert [(s["source"], s["attributes"]["brand"]) for s in d["segments"]] == [("a", "x"), ("regions", "x")]
 
 
+def test_verify_accepts_drops_relabels_and_asks_for_missing_answers(tmp_path):
+    img = tmp_path / "x.jpg"
+    cv2.imwrite(str(img), np.zeros((60, 80, 3), np.uint8))
+    boxes = [(0, .9, [.9, .05, .05]), (12, .9, [.1, .8, .1]), (24, .9, [.1, .1, .8]),      # keep, tray, junk
+             (36, .4, [.8, .1, .1]), (48, .4, [.4, .3, .3]), (60, .1, [1, 0, 0])]         # rescue, unsure, too weak
+    save_raw(tmp_path, "a", [rect(x, 0, x + 10, 20, s) for x, s, _ in boxes])
+    cfg = task(modules={"understand": ["verify"]},
+               verify={"labels": {"a": "an item", "tray": "a tray", "junk": "nothing"}, "drop": ["junk"]})
+    with pytest.raises(modules.NotComputed):
+        postprocess_image(cfg, tmp_path, "x.jpg")
+    res = modules.REGISTRY["verify"].predict(cfg, [str(img)], tmp_path, stub=True, log=lambda *_: None)
+    assert res["asked"] == 5
+    segs = modules.alive(modules.run_until(cfg, tmp_path, "x.jpg", "verify")[1])
+    by_x = {x: p for x, _, p in boxes}
+    write_gz(cache_path(cfg, tmp_path, "dim", "x.jpg"),
+             {"labels": [], "answers": {seg_key(s): by_x[s["bbox"][0]] for s in segs}})
+    d = postprocess_image(cfg, tmp_path, "x.jpg")
+    assert [(s["bbox"][0], s["label"]) for s in d["segments"]] == [(0, "a"), (12, "tray"), (36, "a")]
+    assert d["removed"]["verify"] == 2
+    off = task()
+    assert postprocess_image(off, tmp_path, "x.jpg")["n_segments"] == 3
+    with pytest.raises(TaskError, match="missing class 'a'"):
+        task(modules={"understand": ["verify"]}, verify={"labels": {"tray": "x"}})
+
+
+def test_view_marks_the_segment_even_at_the_image_border():
+    im = view(np.full((60, 60, 3), 200, np.uint8), rect(0, 0, 20, 40), "dim", 128)
+    assert im.shape == (128, 128, 3) and (im == [255, 0, 0]).all(-1).sum() > 100
+
+
 def test_compare_flips_each_module_and_counts_lost_objects(tmp_path):
     a, b = rect(0, 0, 20, 20), rect(30, 0, 50, 20)
     save_raw(tmp_path, "a", [a, b, rect(1, 0, 20, 20, 0.6)])
@@ -257,7 +289,7 @@ def test_predict_resumes_adds_prompts_and_invalidates_on_setting_change(tmp_path
     Image.new("RGB", (120, 90)).save(tmp_path / "i.jpg")
     imgs, quiet = [str(tmp_path / "i.jpg")], lambda r: None
     two = {"a": {"definition": "d", "prompts": {"a": 0.5, "b": 0.5}}}
-    run = lambda c: predict(c, imgs, str(tmp_path / "o"), StubRunner(), log=quiet)
+    run = lambda c: predict(c, imgs, str(tmp_path / "o"), StubRunner, log=quiet)
     assert run(task())["done"] == 1 and run(task())["done"] == 0
     r = run(task(classes=two))
     assert (r["done"], r["cached"]) == (1, 1)
@@ -293,4 +325,8 @@ def test_whole_pipeline_dry_run(tmp_path):
     r = cli("compare", *base, "--out", tmp_path / "o")
     assert r.returncode == 0 and "split: test" in r.stdout and "- shape" in r.stdout, r.stderr
     r = cli("tune", *base, "--out", tmp_path / "o")
+    assert r.returncode == 0 and "accept" in json.load(open(tmp_path / "o" / "tune.json"))["verify"], r.stderr
+    plain = tmp_path / "plain.yaml"
+    plain.write_text(open(base[0]).read().replace("understand: [verify]", "understand: []"))
+    r = cli("tune", plain, *base[1:], "--out", tmp_path / "o")
     assert r.returncode == 0 and "product" in json.load(open(tmp_path / "o" / "tune.json"))["prompts"], r.stderr
