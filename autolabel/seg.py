@@ -6,6 +6,27 @@ import numpy as np
 from .common import make_segment
 
 
+def masks_in_chunks(proc, out, threshold, mask_threshold, size, max_pixels=100_000_000):
+    """SAM3 post-processing a few masks at a time. Done in one go it needs 8 bytes per pixel per mask on the
+    GPU: 170 masks on a 3264 x 2448 photo ran a T4 out of memory. The result is the same."""
+    from types import SimpleNamespace
+    n = max(1, int(max_pixels // (size[0] * size[1])))
+    score = out.pred_logits.sigmoid()
+    if out.presence_logits is not None:
+        score = score * out.presence_logits.sigmoid()
+    keep = (score[0] > threshold).nonzero()[:, 0]
+    masks, scores = [np.zeros((0, *size), bool)], [np.zeros(0, np.float32)]
+    for k in range(0, len(keep), n):
+        q = keep[k:k + n]
+        part = SimpleNamespace(pred_logits=out.pred_logits[:, q], pred_boxes=out.pred_boxes[:, q],
+                               pred_masks=out.pred_masks[:, q], presence_logits=out.presence_logits)
+        r = proc.post_process_instance_segmentation(part, threshold=threshold, mask_threshold=mask_threshold,
+                                                    target_sizes=[size])[0]
+        masks.append(r["masks"].cpu().numpy().astype(bool))
+        scores.append(r["scores"].float().cpu().numpy())
+    return np.concatenate(masks), np.concatenate(scores)
+
+
 class Sam3Runner:
     def __init__(self, model_path):
         import torch
@@ -30,11 +51,8 @@ class Sam3Runner:
                   for k, v in inputs.items()}
         with torch.inference_mode():
             out = self.model(**inputs)
-        r = self.proc.post_process_instance_segmentation(
-            out, threshold=threshold, mask_threshold=mask_threshold, target_sizes=[(H, W)])[0]
-        masks = r["masks"].cpu().numpy().astype(bool)
-        scores = r["scores"].float().cpu().numpy()
-        del out, r
+        masks, scores = masks_in_chunks(self.proc, out, threshold, mask_threshold, (H, W))
+        del out
         if self.dev == "cuda":
             torch.cuda.synchronize()
         self.forwards += 1

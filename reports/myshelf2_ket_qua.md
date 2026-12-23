@@ -25,3 +25,5 @@ Ngưỡng 0,6 bỏ sót hầu hết hũ sữa chua: hũ chỉ được 0,3-0,6 �
 | 0,1 | 272/306, nhiều mask lạ hơn |
 
 Theo ảnh ở 0,2: 756 82/84, 753 79/82, 752 42/80, 754 20/60. Hạ ngưỡng không đủ ổn định: hũ trơn không có nhãn nên câu "product" cho điểm thấp. Lượt thử kế tiếp: câu nhắc gọi tên hũ và ảnh gốc 3264 px.
+
+Lượt thử câu nhắc lần 1 (2026-12-23) dừng sau 7 phút: ảnh 3264 px làm T4 hết bộ nhớ khi phóng mask. Đã sửa bằng `masks_in_chunks`. Phần kịp chạy, ảnh 752, 2000 px: "yogurt cup" ngưỡng 0,5 được 80/80 hũ, "product" ngưỡng 0,2 được 42/80. Chưa kiểm chứng trên ảnh khác. Không cần ảnh 3264 px.
