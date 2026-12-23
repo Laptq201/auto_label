@@ -29,6 +29,7 @@ postprocess:                  # CPU step, instant to re-run
   dedup_ios: 0.6              # same class: overlap / smaller area above this = same object
   min_area: 50                # px
   min_area_rel: 0.0           # drop below this fraction of the image's median object area (same class)
+  size_ref: median            # or "covered": size of what fills most of the labelled area; use it to keep foreground only
   min_thickness: 0.0          # drop thin slivers: 2 * inner radius / sqrt(area); square = 1, 1:10 bar = 0.3
   exclusive_classes: []       # used by the 'exclusive' module: groups that cannot overlap, e.g. [[car, truck]]. Others may nest
 

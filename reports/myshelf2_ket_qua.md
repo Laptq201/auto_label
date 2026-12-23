@@ -1,0 +1,17 @@
+# 23 ảnh tiệm sữa của người dùng (2026-12-23)
+
+Một phiên T4, SAM3, 598 lượt, 0,97 s/lượt. Chọn từ 86 ảnh khác nhau, cùng một tiệm. Không có GT; số đếm là Claude đếm bằng mắt trên ảnh kết quả, chưa ai soát.
+
+## Kệ lon, 10 ảnh (`tasks/my_shelf.yaml`)
+| | Trung vị, 0,5 (bản đã chạy) | `size_ref: covered`, 0,4 (bản sửa) |
+|---|---|---|
+| Lon chính tìm được, trên khoảng 546 | 544 | 541 |
+| Mask ngoài kệ chính | 190 | 46 |
+
+Trung vị bị hàng nhỏ phía sau kéo xuống ở ke_739, ke_797, ke_800. Mốc mới chọn trên chính 10 ảnh này, nên cần ảnh mới để xác nhận. Phần mất là lon bị che hoặc bị cắt ở mép.
+
+## Toàn cảnh, 5 ảnh
+Kệ chính tốt; dãy lon xa bị bỏ đúng ý. Còn lẫn hộp quà phía sau, hàng trong tủ kính, cuộn trong khay. Chưa đếm.
+
+## Tủ mát, tủ đông, 8 ảnh
+Ngưỡng 0,6 bỏ sót hầu hết hũ sữa chua: hũ chỉ được 0,3-0,6 điểm. Bộ lọc tiền cảnh cũng làm mất hàng thật. `tasks/my_cooler.yaml` (product 0,3, không lọc tiền cảnh) tăng từ 233 lên 876 mask, nhưng hũ trắng ở cánh trái vẫn sót nhiều và có thêm mask sai (băng dính, tờ quảng cáo, vệt loá). Chưa dùng làm nhãn được.

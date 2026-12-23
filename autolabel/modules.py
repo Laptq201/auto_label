@@ -179,6 +179,19 @@ class Dedup(Module):
         return segs
 
 
+def typical_area(areas, how="median"):
+    """Reference size of an image. "median": the middle segment, so many small background goods pull it
+    down. "covered": size of the segment holding the middle labelled pixel, set by what fills the picture."""
+    if not areas:
+        return 0.0
+    if how == "median":
+        return float(np.median(areas))
+    if how != "covered":
+        raise ValueError(f"size_ref must be 'median' or 'covered', got {how!r}")
+    a = np.sort(np.asarray(areas, float))[::-1]
+    return float(a[np.searchsorted(np.cumsum(a), a.sum() / 2)])
+
+
 @register
 class Shape(Module):
     """Drop tiny pieces and thin slivers."""
@@ -189,7 +202,7 @@ class Shape(Module):
         for cname in ctx.cfg["classes"]:
             group = [s for s in alive(segs) if s["label"] == cname]
             big = [s for s in group if s["area"] >= p["min_area"]]
-            med = float(np.median([s["area"] for s in big])) if big else 0.0
+            med = typical_area([s["area"] for s in big], p.get("size_ref", "median"))
             for s in group:
                 thin = s.get("min_thickness", p["min_thickness"])      # a find module may set its own limit
                 if s["area"] < max(p["min_area"], p["min_area_rel"] * med) or (

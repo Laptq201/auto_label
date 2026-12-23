@@ -45,7 +45,8 @@ exclude:                      # chỉ có tác dụng khi thêm 'exclude' vào m
 predict: {tile: 768, overlap: 0.25}
 
 postprocess:                  # chọn trên 5 ảnh dev của pilot 1
-  min_area_rel: 0.5           # chỉ lấy hàng tiền cảnh: bỏ vật nhỏ hơn nửa cỡ trung vị của ảnh (chọn trên shelf_001)
+  size_ref: covered            # mốc cỡ = vật chiếm phần lớn diện tích, không bị hàng nhỏ phía sau kéo xuống
+  min_area_rel: 0.4            # chỉ lấy hàng tiền cảnh (chọn trên 10 ảnh kệ của my_shelf2)
   min_thickness: 0.4          # bỏ cạnh hộp, vệt mảnh
 
 gates:

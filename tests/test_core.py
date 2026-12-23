@@ -411,3 +411,10 @@ def test_naming_reads_look_alikes_once_and_can_be_regrouped_on_cpu(tmp_path, mon
     assert m.predict(every, [str(tmp_path / "x.png")], str(tmp_path), stub=True, log=quiet)["read"] == 2
     assert postprocess_image(every, tmp_path, "x.png")["segments"][3]["attributes"]["group"] == 4
     assert postprocess_image(modules.masks_only(every), tmp_path, "x.png")["n_segments"] == 4
+
+
+def test_covered_size_ref_ignores_many_small_background_items():
+    from autolabel.modules import typical_area
+    areas = [100] * 5 + [10] * 20
+    assert typical_area(areas) == 10 and typical_area(areas, "covered") == 100
+    assert typical_area([], "covered") == 0.0

@@ -23,7 +23,7 @@ DEFAULTS = {
                "embed_model": "facebook/dinov2-base"},
     "predict": {"raw_threshold": 0.1, "mask_threshold": 0.5, "full_pass": True,
                 "tile": 0, "overlap": 0.25, "edge_margin": 3},
-    "postprocess": {"dedup_ios": 0.6, "min_area": 50, "min_area_rel": 0.0, "min_thickness": 0.0,
+    "postprocess": {"dedup_ios": 0.6, "min_area": 50, "min_area_rel": 0.0, "size_ref": "median", "min_thickness": 0.0,
                     "exclusive_classes": []},
     "gates": {"recall": [0.95, 0.85], "precision": [0.90, 0.80], "count_err": [0.05, 0.10],
               "dup_rate": [0.02, 0.05], "frag_merge_rate": [0.03, 0.08]},
