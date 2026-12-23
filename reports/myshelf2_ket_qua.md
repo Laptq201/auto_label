@@ -15,3 +15,13 @@ Kệ chính tốt; dãy lon xa bị bỏ đúng ý. Còn lẫn hộp quà phía 
 
 ## Tủ mát, tủ đông, 8 ảnh
 Ngưỡng 0,6 bỏ sót hầu hết hũ sữa chua: hũ chỉ được 0,3-0,6 điểm. Bộ lọc tiền cảnh cũng làm mất hàng thật. `tasks/my_cooler.yaml` (product 0,3, không lọc tiền cảnh) tăng từ 233 lên 876 mask, nhưng hũ trắng ở cánh trái vẫn sót nhiều và có thêm mask sai (băng dính, tờ quảng cáo, vệt loá). Chưa dùng làm nhãn được.
+
+### Hũ trắng ở cánh trái tủ mát, 306 hũ đánh dấu tay trên 4 ảnh (`experiments/cooler`)
+| Ngưỡng `product` | Hũ tìm được |
+|---|---|
+| 0,6 | 4/306 |
+| 0,3 | 96/306 |
+| 0,2 (đang dùng) | 223/306 |
+| 0,1 | 272/306, nhiều mask lạ hơn |
+
+Theo ảnh ở 0,2: 756 82/84, 753 79/82, 752 42/80, 754 20/60. Hạ ngưỡng không đủ ổn định: hũ trơn không có nhãn nên câu "product" cho điểm thấp. Lượt thử kế tiếp: câu nhắc gọi tên hũ và ảnh gốc 3264 px.

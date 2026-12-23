@@ -6,7 +6,7 @@ classes:
       Một đơn vị hàng bán được: chai, hộp, gói, thùng. Mask bao cả vật, gồm mọi mặt nhìn thấy.
       Vật bị che thì chỉ lấy phần nhìn thấy. Không tính khay trưng bày, bảng giá, kệ,
       biển quảng cáo. Hiện khay vẫn lẫn trong kết quả, chờ module gán nhãn riêng cho nó.
-    prompts: {"product": 0.3, "box": 0.6}
+    prompts: {"product": 0.2, "box": 0.6}
 
 modules:
   find: [sam3]                # pf_rpn TẮT: trên shelf_001 cả 14 mask nó thêm đều sai (hoa giấy, mũ, biển, khay)
