@@ -10,11 +10,12 @@ Một task = một file `tasks/*.yaml`. Hướng dẫn: [docs/NEW_TASK.md](docs/
 autolabel/  khung chung: task (cấu hình), modules (các bước bật/tắt), seg + predict (SAM3, GPU),
             post (ghép module, CPU), compare (so bật/tắt),
             score (chấm điểm), render, export_coco, pipeline (CLI)
-tasks/      _template.yaml, retail_shelf.yaml
-colab/      pack.sh, mount_and_start.sh, start_job.py, session.sh
+tasks/      _template.yaml, retail_shelf.yaml (SKU-110K), my_shelf.yaml (kệ tiệm sữa), my_cooler.yaml (tủ mát, tủ đông)
+colab/      pack.sh, mount_and_start.sh, start_job.py, session.sh, wait_and_fetch.sh; enterprise.sh (Colab Enterprise)
 ```
 
-Kết quả đã đo: [reports/pilot1_ket_qua.md](reports/pilot1_ket_qua.md).
+Kết quả đã đo: [holdout2](reports/holdout2_ket_qua.md) (40 ảnh SKU-110K), [myshelf2](reports/myshelf2_ket_qua.md) (23 ảnh tiệm sữa),
+[naming3](reports/naming3_ket_qua.md) (đọc tên). Ảnh, kết quả chạy và trọng số không nằm trong repo.
 `pipeline/`, `shelf/`, `recog/` là code thử nghiệm cũ, khung mới không dùng.
 
 ## Trạng thái
