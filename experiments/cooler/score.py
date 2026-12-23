@@ -18,7 +18,8 @@ def score(a):
     if not all(os.path.exists(raw_path(run, p, name)) for p in prompts):
         return None
     c = copy.deepcopy(load_task("tasks/my_cooler.yaml"))
-    c["classes"]["product"]["prompts"] = {p: t for p in prompts}
+    if t is not None:        # None: the prompts and thresholds of tasks/my_cooler.yaml as they are
+        c["classes"]["product"]["prompts"] = {p: t for p in prompts}
     ctx, segs = run_until(c, run, name)
     k = max(ctx.size) / 3264; x1, y1, x2, y2 = [v * k for v in REGION[key]]
     pts = [(int(x * k), int(y * k)) for x, y in P[key]]
@@ -35,6 +36,11 @@ def score(a):
 
 if __name__ == "__main__":
     run = sys.argv[1]
+    if "--task" in sys.argv:
+        names = tuple(load_task("tasks/my_cooler.yaml")["classes"]["product"]["prompts"])
+        for k in P:
+            print(score((run, k, "", names, None)))
+        sys.exit()
     jobs = [(run, k, x, p, t) for k in P for x in ("", "_full") for p in SETS for t in THR]
     with ProcessPoolExecutor(5) as e:
         rows = [r for r in e.map(score, jobs) if r]

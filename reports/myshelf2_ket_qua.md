@@ -27,3 +27,14 @@ Ngưỡng 0,6 bỏ sót hầu hết hũ sữa chua: hũ chỉ được 0,3-0,6 �
 Theo ảnh ở 0,2: 756 82/84, 753 79/82, 752 42/80, 754 20/60. Hạ ngưỡng không đủ ổn định: hũ trơn không có nhãn nên câu "product" cho điểm thấp. Lượt thử kế tiếp: câu nhắc gọi tên hũ và ảnh gốc 3264 px.
 
 Lượt thử câu nhắc lần 1 (2026-12-23) dừng sau 7 phút: ảnh 3264 px làm T4 hết bộ nhớ khi phóng mask. Đã sửa bằng `masks_in_chunks`. Phần kịp chạy, ảnh 752, 2000 px: "yogurt cup" ngưỡng 0,5 được 80/80 hũ, "product" ngưỡng 0,2 được 42/80. Chưa kiểm chứng trên ảnh khác. Không cần ảnh 3264 px.
+
+### Lượt thử câu nhắc, đủ 4 ảnh (2026-12-23, một T4, 260 lượt SAM3 thêm)
+Chọn trên 752 + 756, kiểm chứng trên 753 + 754. Mốc đặt trước: 90% ở phần kiểm chứng.
+
+| Câu nhắc, ngưỡng | Chọn | Kiểm chứng |
+|---|---|---|
+| product 0,2 | 124/164 | 99/142 |
+| **yogurt cup 0,6** | 160/164 | **140/142 (98,6%)** |
+| container 0,6 | 157/164 | 140/142 |
+
+`tasks/my_cooler.yaml` nay dùng yogurt cup, container, bottle, box 0,6 và product 0,5. Cả 8 ảnh: 992 mask (product 0,2: 1.144). Phần ngoài 306 hũ chỉ xem bằng mắt: còn nhầm tờ quảng cáo, băng dính, hình in trên vỏ tủ; tủ đông sót chai và gói ở chỗ loá, mờ. Bốn ảnh cùng một tủ, nên chưa rõ ở tủ khác ra sao.
