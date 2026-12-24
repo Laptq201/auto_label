@@ -5,6 +5,7 @@ Pipeline tạo annotation data (segment-first) cho ảnh kệ hàng và dữ li�
 ## Dùng nhanh
 
 Một task = một file `tasks/*.yaml`. Hướng dẫn: [docs/NEW_TASK.md](docs/NEW_TASK.md).
+Model đang dùng và lý do chọn: [docs/MODELS.md](docs/MODELS.md).
 
 ```
 autolabel/  khung chung: task (cấu hình), modules (các bước bật/tắt), seg + predict (SAM3, GPU),
