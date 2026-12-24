@@ -40,7 +40,8 @@ def make_segment(full_mask, score, offset=(0, 0)):
     bb = bbox_of(full_mask)
     if bb is None:
         return None
-    crop = full_mask[bb[1]:bb[3], bb[0]:bb[2]]
+    # .copy(): a plain slice is a view that keeps the whole full-size mask alive (one per candidate).
+    crop = full_mask[bb[1]:bb[3], bb[0]:bb[2]].copy()
     ox, oy = offset
     return {"mask": crop, "bbox": [bb[0] + ox, bb[1] + oy, bb[2] + ox, bb[3] + oy],
             "area": int(crop.sum()), "score": float(score), "members": 1}

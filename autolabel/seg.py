@@ -6,25 +6,25 @@ import numpy as np
 from .common import make_segment
 
 
-def masks_in_chunks(proc, out, threshold, mask_threshold, size, max_pixels=100_000_000):
-    """SAM3 post-processing a few masks at a time. Done in one go it needs 8 bytes per pixel per mask on the
-    GPU: 170 masks on a 3264 x 2448 photo ran a T4 out of memory. The result is the same."""
+def iter_mask_chunks(proc, out, threshold, mask_threshold, size, max_pixels=100_000_000):
+    """Yield (masks, scores) a few queries at a time, masks at full size as bool.
+
+    Only one chunk is alive at a time. The caller turns each chunk into cropped segments before asking for
+    the next one. Gathering every full-size mask first needs 1 byte per pixel per mask in RAM: 3.5k masks on
+    a 24 Mpx photo is about 85 GB and killed the process. GPU memory is bounded the same way."""
     from types import SimpleNamespace
     n = max(1, int(max_pixels // (size[0] * size[1])))
     score = out.pred_logits.sigmoid()
     if out.presence_logits is not None:
         score = score * out.presence_logits.sigmoid()
     keep = (score[0] > threshold).nonzero()[:, 0]
-    masks, scores = [np.zeros((0, *size), bool)], [np.zeros(0, np.float32)]
     for k in range(0, len(keep), n):
         q = keep[k:k + n]
         part = SimpleNamespace(pred_logits=out.pred_logits[:, q], pred_boxes=out.pred_boxes[:, q],
                                pred_masks=out.pred_masks[:, q], presence_logits=out.presence_logits)
         r = proc.post_process_instance_segmentation(part, threshold=threshold, mask_threshold=mask_threshold,
                                                     target_sizes=[size])[0]
-        masks.append(r["masks"].cpu().numpy().astype(bool))
-        scores.append(r["scores"].float().cpu().numpy())
-    return np.concatenate(masks), np.concatenate(scores)
+        yield r["masks"].cpu().numpy().astype(bool), r["scores"].float().cpu().numpy()
 
 
 class Sam3Runner:
@@ -51,16 +51,17 @@ class Sam3Runner:
                   for k, v in inputs.items()}
         with torch.inference_mode():
             out = self.model(**inputs)
-        masks, scores = masks_in_chunks(self.proc, out, threshold, mask_threshold, (H, W))
+        segs = []
+        for masks, scores in iter_mask_chunks(self.proc, out, threshold, mask_threshold, (H, W)):
+            for m, s in zip(masks, scores):
+                if m.sum() >= min_area:
+                    segs.append(make_segment(m, s))
+            del masks
         del out
         if self.dev == "cuda":
             torch.cuda.synchronize()
         self.forwards += 1
         self.forward_s += time.time() - t
-        segs = []
-        for m, s in zip(masks, scores):
-            if m.sum() >= min_area:
-                segs.append(make_segment(m, s))
         return segs
 
     def peak_vram_gb(self):

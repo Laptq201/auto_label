@@ -418,3 +418,40 @@ def test_covered_size_ref_ignores_many_small_background_items():
     areas = [100] * 5 + [10] * 20
     assert typical_area(areas) == 10 and typical_area(areas, "covered") == 100
     assert typical_area([], "covered") == 0.0
+
+
+def test_iter_mask_chunks_bounded_and_complete():
+    """Chunks stay within the pixel budget and together yield every query above the threshold."""
+    import torch
+    from types import SimpleNamespace
+
+    from autolabel.seg import iter_mask_chunks
+
+    Q, H, W = 10, 20, 30
+    logits = torch.linspace(-2, 2, Q).reshape(1, Q)
+    out = SimpleNamespace(pred_logits=logits, pred_boxes=torch.zeros(1, Q, 4),
+                          pred_masks=torch.zeros(1, Q, H, W), presence_logits=None)
+
+    class FakeProc:
+        def post_process_instance_segmentation(self, part, threshold, mask_threshold, target_sizes):
+            n = part.pred_logits.shape[1]
+            masks = torch.zeros(n, *target_sizes[0], dtype=torch.long)
+            masks[:, 0:2, 0:3] = 1
+            return [{"masks": masks, "scores": torch.full((n,), 0.9)}]
+
+    chunks = list(iter_mask_chunks(FakeProc(), out, 0.5, 0.5, (H, W), max_pixels=H * W * 3))
+    kept = int((torch.sigmoid(logits) > 0.5).sum())
+    sizes = [len(scores) for _, scores in chunks]
+    assert sum(sizes) == kept
+    assert max(sizes) <= 3
+    assert all(m.dtype == bool and m.shape[1:] == (H, W) for m, _ in chunks)
+
+
+def test_make_segment_does_not_keep_full_mask_alive():
+    """A segment must own its crop; a view would keep the full-size mask (and its chunk) in RAM."""
+    full = np.zeros((200, 300), dtype=bool)
+    full[10:20, 30:50] = True
+    seg = make_segment(full, 0.7)
+    assert not np.shares_memory(seg["mask"], full)
+    assert seg["mask"].base is None or not np.shares_memory(seg["mask"].base, full)
+    assert seg["area"] == 200
